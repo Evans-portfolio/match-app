@@ -1,0 +1,164 @@
+// Match-Me Database Schema
+// Use this code at https://dbdiagram.io/
+
+Project MatchMe {
+  database_type: 'PostgreSQL'
+  Note: 'Match-Me Dating Platform Database Schema'
+}
+
+// ===== ENUMS =====
+Enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// ===== TABLES =====
+
+Table users {
+  id String [pk, note: 'UUID']
+  email String [unique, not null]
+  password String [not null, note: 'Bcrypt hashed']
+  resetToken String [unique, null, note: 'Password reset token']
+  resetTokenExpiry DateTime [null]
+  createdAt DateTime [default: `now()`]
+  updatedAt DateTime [default: `now()`]
+  
+  Note: 'Core user authentication and account data'
+}
+
+Table profiles {
+  id String [pk, note: 'UUID']
+  userId String [unique, not null, ref: - users.id]
+  firstName String [null]
+  lastName String [null]
+  username String [unique, null]
+  aboutMe String [null]
+  profilePicture String [null, note: 'File path to uploaded image']
+  locationId String [null, ref: > locations.id]
+  createdAt DateTime [default: `now()`]
+  updatedAt DateTime [default: `now()`]
+  
+  Indexes {
+    locationId
+  }
+  
+  Note: 'User profile information (1:1 with User)'
+}
+
+Table bios {
+  id String [pk, note: 'UUID']
+  userId String [unique, not null, ref: - users.id]
+  
+  // What user has
+  interests String[] [note: 'Array of interests']
+  hobbies String[] [note: 'Array of hobbies']
+  musicGenres String[] [note: 'Array of music preferences']
+  foodPreferences String[] [note: 'Array of food preferences']
+  travelStyle String [null, note: 'Travel preferences']
+  
+  // What user is looking for
+  lookingForInterests String[]
+  lookingForHobbies String[]
+  lookingForMusicGenres String[]
+  lookingForFoodPreferences String[]
+  lookingForTravelStyle String [null]
+  
+  maxDistance Int [null, note: 'Max distance in km for proximity matching']
+  isCompleted Boolean [default: false]
+  createdAt DateTime [default: `now()`]
+  updatedAt DateTime [default: `now()`]
+  
+  Note: 'Biographical data for matching algorithm (5+ fields)'
+}
+
+Table locations {
+  id String [pk, note: 'UUID']
+  name String [unique, not null, note: 'City name']
+  type String [not null, note: 'city/region/country']
+  country String [null]
+  region String [null]
+  latitude Float [null, note: 'GPS coordinate']
+  longitude Float [null, note: 'GPS coordinate']
+  createdAt DateTime [default: `now()`]
+  
+  Note: '70+ cities worldwide with GPS coordinates'
+}
+
+Table connections {
+  id String [pk, note: 'UUID']
+  requesterId String [not null, ref: > users.id]
+  receiverId String [not null, ref: > users.id]
+  status ConnectionStatus [default: 'PENDING']
+  createdAt DateTime [default: `now()`]
+  updatedAt DateTime [default: `now()`]
+  
+  Indexes {
+    (requesterId, receiverId) [unique]
+    requesterId
+    receiverId
+    status
+  }
+  
+  Note: 'Connection requests between users (bidirectional)'
+}
+
+Table dismissed_recommendations {
+  id String [pk, note: 'UUID']
+  userId String [not null, ref: > users.id]
+  dismissedUserId String [not null, note: 'User who was dismissed']
+  createdAt DateTime [default: `now()`]
+  
+  Indexes {
+    (userId, dismissedUserId) [unique]
+    userId
+  }
+  
+  Note: 'Tracks dismissed recommendations (never shown again)'
+}
+
+Table chats {
+  id String [pk, note: 'UUID']
+  user1Id String [not null, ref: > users.id]
+  user2Id String [not null, ref: > users.id]
+  lastMessageAt DateTime [default: `now()`]
+  createdAt DateTime [default: `now()`]
+  updatedAt DateTime [default: `now()`]
+  
+  Indexes {
+    (user1Id, user2Id) [unique]
+    user1Id
+    user2Id
+  }
+  
+  Note: 'Chat conversations between two connected users'
+}
+
+Table messages {
+  id String [pk, note: 'UUID']
+  chatId String [not null, ref: > chats.id]
+  senderId String [not null, ref: > users.id]
+  content String [not null]
+  isRead Boolean [default: false]
+  createdAt DateTime [default: `now()`]
+  
+  Indexes {
+    chatId
+    senderId
+    createdAt
+  }
+  
+  Note: 'Individual chat messages with read status'
+}
+
+// ===== RELATIONSHIPS SUMMARY =====
+// User (1) ─── (1) Profile
+// User (1) ─── (1) Bio
+// Bio (N) ─── (1) Location
+// User (1) ─── (N) Connection (as requester)
+// User (1) ─── (N) Connection (as receiver)
+// User (1) ─── (N) DismissedRecommendation
+// User (1) ─── (N) Chat (as user1)
+// User (1) ─── (N) Chat (as user2)
+// Chat (1) ─── (N) Message
+// User (1) ─── (N) Message (as sender)

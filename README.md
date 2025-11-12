@@ -1,0 +1,821 @@
+# Match-Me - Smart Dating & Recommendation Platform
+
+> A full-stack dating application with intelligent matching, real-time chat, and proximity-based recommendations. Built with React 19, TypeScript, Node.js, and PostgreSQL.
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.1.1-61dafb)](https://reactjs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.x-green)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791)](https://www.postgresql.org/)
+
+## ✨ What Makes This Special?
+
+**Match-Me** is not just another dating app - it features an **exceptional recommendation algorithm** that considers:
+- 🔄 **Bidirectional compatibility** - ensures both users match each other
+- ⭐ **Preference boosting** - what you're looking for matters 1.5x more
+- 📊 **Weighted categories** - different attributes have different importance
+- 🌍 **Proximity filtering** - find matches within your chosen radius
+- 🎯 **Quality threshold** - only 30%+ compatibility scores shown
+
+---
+
+## 🚀 Features
+
+### Core Features
+
+✅ **Smart Recommendations**
+- Exceptional bidirectional matching algorithm
+- Weighted scoring (travel=10pts, interests=5pts, hobbies=4pts, music=3pts, food=2pts)
+- Preference boosting (1.5x multiplier for what you're looking for)
+- Quality filtering (30% minimum compatibility)
+- Two modes: proximity-based (GPS radius) OR city-based matching
+
+✅ **Real-time Chat**
+- WebSocket-powered messaging (Socket.IO)
+- Typing indicators
+- Online/offline status badges
+- Read receipts
+- Unread message notifications
+- Message history pagination
+
+✅ **Connection Management**
+- Send/accept/reject connection requests
+- View incoming/outgoing requests
+- Disconnect from users
+- Privacy-focused (profiles only visible if recommended/connected/requested)
+
+✅ **User Profiles**
+- Customizable bio with 5+ data points (interests, hobbies, music, food, travel)
+- Profile picture upload/removal
+- Location selection (20 cities with GPS coordinates)
+- Maximum distance radius for proximity matching
+- "Looking for" preferences
+
+✅ **Security & Privacy**
+- JWT authentication with bcrypt password hashing
+- Email privacy (never shown to other users)
+- Protected routes and API endpoints
+- HTTP 404 for unauthorized profile access
+- Request validation & rate limiting
+
+---
+
+### Technical Stack
+
+### Backend
+- **Authentication**: JWT-based auth with bcrypt password hashing, password reset functionality
+- **User Profiles**: Customizable profiles with bio, interests, hobbies, music, food preferences, travel styles
+- **Smart Recommendations**: Bidirectional match scoring algorithm with weighted categories and preference boosting
+- **Connections System**: Send/accept/reject connection requests with real-time status tracking
+- **Real-time Chat**: WebSocket-powered messaging with Socket.IO (no polling)
+- **Validation**: Request validation with express-validator on all input
+- **Rate Limiting**: Protection against abuse (configurable via .env)
+- **File Uploads**: Profile picture uploads with Multer (validation: type, size)
+- **Comprehensive API**: 36+ REST endpoints with proper error handling
+- **Location System**: 20 pre-configured cities with GPS coordinates for proximity matching
+
+### Frontend
+- **React 19.1**: Modern React with hooks and Suspense
+- **TypeScript**: Full type safety across the app with strict mode
+- **React Router**: Client-side routing with protected routes and navigation guards
+- **TanStack React Query**: Server state management with automatic caching and invalidation
+- **Socket.IO Client**: Real-time messaging and status updates (WebSocket)
+- **Tailwind CSS v4**: Modern, responsive UI with utility-first classes
+- **Authentication Flow**: Login, register, logout, token management with AuthContext
+- **Profile Management**: View/edit profile, upload/remove pictures, manage bio, update location
+- **Recommendations**: Browse matches with compatibility scores, skeleton loading states, dismiss functionality
+- **Connections**: Manage incoming/outgoing requests with real-time updates and connection count
+- **Real-time Chat**: Message connections with typing indicators, read receipts, online status badges, unread counts, date/time display
+- **Clickable Profiles**: Navigate to user profiles from connections, chat list, and recommendations
+- **Responsive Design**: Mobile-first design that works on all screen sizes
+
+---
+
+## 🛠️ Tech Stack
+
+**Frontend:**
+- React 19.1.1
+- TypeScript 5.9 (strict mode)
+- Vite 7.1.7
+- React Router DOM 7.9.5
+- TanStack React Query 5.90.7
+- Socket.IO Client 4.8.1
+- Tailwind CSS 4.1.16
+- Axios 1.13.2
+
+**Backend:**
+- Node.js 24.x
+- TypeScript 5.9 (strict mode)
+- Express 5.1.0
+- PostgreSQL 15
+- Prisma ORM 6.18.0
+- Socket.IO 4.8.1
+- JWT (jsonwebtoken 9.0.2)
+- Bcrypt 6.0.0
+- Express Validator 7.3.0
+
+**DevOps:**
+- Docker & Docker Compose (PostgreSQL)
+- Prisma Migrate
+- ESLint
+- TypeScript Compiler
+
+---
+
+## 📁 Project Structure
+
+```
+match-me/
+├── backend/
+│   ├── src/
+│   │   ├── config/           # Configuration (database, env, logger)
+│   │   ├── controllers/      # Request handlers for each route
+│   │   ├── middleware/       # Auth, validation, error handling
+│   │   ├── routes/           # API route definitions
+│   │   ├── services/         # Business logic layer
+│   │   ├── types/            # TypeScript type definitions
+│   │   ├── utils/            # Utilities (bcrypt, jwt, scoring, distance)
+│   │   ├── app.ts            # Express app setup
+│   │   └── server.ts         # Server entry point with Socket.IO
+│   ├── prisma/
+│   │   ├── migrations/       # Database migrations
+│   │   ├── schema.prisma     # Database schema (8 models)
+│   │   └── seed.ts           # Database seed script (120 users)
+│   ├── scripts/              # Utility scripts
+│   │   ├── checkUser.ts      # Verify user data
+│   │   ├── createTestUsers.ts # Create test users
+│   │   ├── fixExistingUsers.ts # Fix user data
+│   │   └── updateLocations.ts # Update location data
+│   ├── .env.example          # Backend configuration template
+│   ├── check-user.ts         # User verification utility
+│   ├── prisma.config.ts      # Prisma configuration
+│   ├── package.json          # Backend dependencies
+│   └── tsconfig.json         # TypeScript configuration
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/       # React components
+│   │   │   ├── auth/         # Login, Register
+│   │   │   ├── chat/         # ChatView, ChatList, ChatListItem
+│   │   │   └── common/       # UserCard, OnlineIndicator, etc.
+│   │   ├── contexts/         # React contexts (AuthContext)
+│   │   ├── hooks/            # Custom hooks (useAuth, useSocket, useOnlineStatus)
+│   │   ├── pages/            # Page components (RecommendationsPage, etc.)
+│   │   ├── services/         # API services (axios-based)
+│   │   ├── types/            # TypeScript interfaces
+│   │   ├── assets/           # Static assets (images, icons)
+│   │   ├── App.tsx           # Main app with routing
+│   │   ├── App.css           # App-specific styles
+│   │   ├── main.tsx          # Entry point
+│   │   └── index.css         # Global styles with Tailwind imports
+│   ├── public/               # Public static files
+│   ├── dist/                 # Production build output (git ignored)
+│   ├── index.html            # HTML template
+│   ├── package.json          # Frontend dependencies
+│   ├── tsconfig.json         # TypeScript configuration
+│   ├── tsconfig.app.json     # App-specific TypeScript config
+│   ├── tsconfig.node.json    # Node-specific TypeScript config
+│   ├── tailwind.config.js    # Tailwind CSS v4 configuration
+│   ├── postcss.config.js     # PostCSS configuration
+│   ├── eslint.config.js      # ESLint configuration
+│   └── vite.config.ts        # Vite configuration (loads .env from root)
+│
+├── tmp/                      # Logs and runtime files (git ignored)
+│   ├── backend.log           # Backend logs
+│   └── frontend.log          # Frontend logs
+│
+├── docs/                     # Documentation assets
+│   └── database-schema.png   # Database schema diagram
+│
+├── docker-compose.yml        # PostgreSQL Docker setup
+├── manage.sh                 # Unified management script
+├── run.sh                    # Wrapper script (auto-handles permissions)
+├── .env                      # Centralized configuration (git ignored)
+├── .env.example              # Configuration template with examples
+├── .gitignore                # Git ignore rules
+├── package-lock.json         # Root package lock (for workspace)
+├── database-diagram.dbml     # Database schema for dbdiagram.io
+└── README.md                 # Complete project documentation
+```
+
+**Key Files:**
+- `manage.sh` - Main management script (install, start, stop, logs, studio, reset-db)
+- `run.sh` - Wrapper for manage.sh (auto-handles permissions)
+- `.env` - Single configuration file for the entire project
+- `docker-compose.yml` - PostgreSQL database setup
+- `database-diagram.dbml` - Database schema for dbdiagram.io visualization
+
+---
+
+## 🚦 Quick Start
+
+### Prerequisites
+- **Node.js** 24.x or higher ([Download](https://nodejs.org/))
+- **Docker Desktop** (for PostgreSQL) ([Download](https://www.docker.com/products/docker-desktop/))
+- **npm** (comes with Node.js)
+
+### 🎯 Easiest Way: Use Management Script
+
+**Option 1: Direct execution (requires chmod)**
+```bash
+chmod +x manage.sh    # Give execute permission (only needed once)
+./manage.sh install   # Install all dependencies
+./manage.sh start     # Start in development mode (no rate limiting)
+```
+
+**Option 2: Using bash (no chmod needed)**
+```bash
+bash manage.sh install   # Install all dependencies
+bash manage.sh start     # Start in development mode
+```
+
+**Option 3: Using run.sh wrapper (most convenient)**
+```bash
+bash run.sh install   # Automatically handles permissions
+bash run.sh start     # Start in development mode
+```
+
+**That's it!** Open http://localhost:5173 and login with `joseph2@example.com` / `Password123`
+
+**Daily usage:**
+```bash
+./manage.sh start          # Start in development mode (rate limiting disabled)
+./manage.sh start --prod   # Start in production mode (rate limiting enabled)
+./manage.sh stop           # Stop the application
+./manage.sh status         # Check what's running
+./manage.sh logs           # View logs (ctrl+C to exit)
+./manage.sh restart        # Restart in development mode
+./manage.sh restart --prod # Restart in production mode
+./manage.sh studio         # Open Prisma Studio (database UI)
+./manage.sh studio-stop    # Stop Prisma Studio
+./manage.sh reset-db       # Reset database with fresh seed data
+```
+
+**Available Commands:**
+- `install` - Install all dependencies (backend + frontend)
+- `start` - Start all services (PostgreSQL + backend + frontend)
+- `start --prod` - Start in production mode (with rate limiting)
+- `stop` - Stop all services
+- `restart` - Restart all services
+- `restart --prod` - Restart in production mode
+- `status` - Show status of all services
+- `logs` - View logs from backend and frontend
+- `studio` - Open Prisma Studio (database UI at port 5555)
+- `studio-stop` - Stop Prisma Studio
+- `reset-db` - Reset database (drops all data and re-seeds)
+
+**Environment Modes:**
+- **Development** (default): Rate limiting disabled, debug logging, convenient for development
+- **Production** (`--prod`): Rate limiting enabled, optimized settings, security features active
+
+💡 **Tip:** If you get "Permission denied", use `bash manage.sh [command]` or `bash run.sh [command]`
+
+---
+
+### 📚 Manual Installation & Setup
+
+#### 1️⃣ Clone and Navigate
+```bash
+cd match-me
+```
+
+#### 2️⃣ Database Setup with Docker (Recommended)
+
+Start PostgreSQL in Docker:
+```bash
+docker-compose up -d
+```
+
+This will:
+- Start PostgreSQL 15 on port 5432
+- Create database: `matchme_db`
+- Username: `matchme`
+- Password: `password`
+
+Verify PostgreSQL is running:
+```bash
+docker ps
+# Should show matchme_postgres container running
+```
+
+**Alternative: Local PostgreSQL**
+```sql
+CREATE DATABASE matchme_db;
+CREATE USER matchme WITH PASSWORD 'password';
+GRANT ALL PRIVILEGES ON DATABASE matchme_db TO matchme;
+```
+
+#### 3️⃣ Environment Configuration
+
+**Create `.env` file in project root:**
+```bash
+cp .env.example .env
+```
+
+The project uses a **single `.env` file in the root** for all configuration. Key settings:
+
+```env
+# Database
+DATABASE_URL="postgresql://matchme:password@localhost:5432/matchme_db?schema=public"
+
+# Ports
+BACKEND_PORT=3000
+FRONTEND_PORT=5173
+
+# JWT
+JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
+JWT_EXPIRES_IN=7d
+
+# CORS Configuration
+CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+# For all origins (development only): CORS_ORIGIN=*
+
+# File Upload
+MAX_FILE_SIZE=5242880  # 5MB in bytes
+ALLOWED_IMAGE_TYPES=image/jpeg,image/png,image/gif,image/webp
+
+# Rate Limiting
+RATE_LIMIT_WINDOW_MS=900000      # 15 minutes
+RATE_LIMIT_MAX_REQUESTS=100
+ENABLE_RATE_LIMITING=true
+
+# Socket.IO
+SOCKET_CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+# For all origins (development only): SOCKET_CORS_ORIGIN=*
+
+# Recommendations
+RECOMMENDATION_LIMIT=50
+MAX_DISTANCE_KM=100
+```
+
+**See `.env.example` for full configuration with comments.**
+
+**Quick Configuration Tips:**
+- 🌐 **Allow all CORS**: Set `CORS_ORIGIN=*` and `SOCKET_CORS_ORIGIN=*` (development only!)
+- 📦 **Change file size limit**: `MAX_FILE_SIZE=10485760` (10MB)
+- 🚫 **Disable rate limiting**: `ENABLE_RATE_LIMITING=false`
+- 🔧 **Change ports**: Update `BACKEND_PORT` and `FRONTEND_PORT`, then update `VITE_API_URL` and `VITE_SOCKET_URL`
+
+#### 4️⃣ Install Dependencies and Start
+
+```bash
+cd ..
+./manage.sh install
+```
+
+This will install all dependencies for both backend and frontend.
+
+**Start the application:**
+```bash
+cd ..
+./manage.sh start
+```
+
+This will:
+- Run database migrations automatically
+- Seed the database with **120 test users** (if empty)
+- Start backend at **http://localhost:3000**
+- Start frontend at **http://localhost:5173**
+
+✅ Everything is running!
+
+---
+
+### 🎉 You're Ready!
+
+**Test Users (all passwords: `Password123`):**
+- `joseph2@example.com` - Joseph Smith (Helsinki, Full profile)
+- `svetlana3@example.com` - Svetlana Novikov (London, Full profile)
+- `ahmed4@example.com` - Ahmed Hassan (Cairo, Full profile)
+- `emma5@example.com` - Emma Watson (Paris, Full profile)
+
+**Quick Test Flow:**
+1. Login with `joseph2@example.com` / `Password123`
+2. Go to **Recommendations** - see matches sorted by compatibility
+3. Click **Connect** on a user
+4. Go to **Connections** → **Sent Requests** - see pending request
+5. Login with another account and **Accept** the request
+6. Go to **Connections** → click **Start Chat**
+7. Send real-time messages with typing indicators! 💬
+
+---
+
+## 🗄️ Database Management
+
+### View Database with Prisma Studio
+
+Launch the visual database editor:
+```bash
+./manage.sh studio
+```
+
+Opens at **http://localhost:5555** 🎨
+
+**Stop Prisma Studio:**
+```bash
+./manage.sh studio-stop
+```
+
+**What you can do:**
+- Browse all tables (Users, Connections, Chats, Messages, etc.)
+- Search and filter data
+- Edit records directly (useful for testing)
+- View relationships between tables
+- Check connection statuses, chat history, etc.
+
+### Useful Database Commands
+
+**Reset database (WARNING: Deletes all data):**
+```bash
+./manage.sh reset-db
+```
+
+This will drop all tables, re-run migrations, and seed with fresh test data.
+
+**View database directly:**
+```bash
+docker exec -it matchme_postgres psql -U matchme -d matchme_db
+
+# Example queries:
+\dt                          # List all tables
+SELECT * FROM users LIMIT 5; # View users
+SELECT * FROM connections WHERE status = 'PENDING'; # Pending requests
+```
+
+**Stop/Start PostgreSQL:**
+```bash
+docker stop matchme_postgres
+docker start matchme_postgres
+```
+
+---
+
+## 🧪 Testing the Application
+
+### Starting After System Reboot
+
+If you restart your computer, follow these steps to run the application again:
+
+**Simply run:**
+```bash
+cd match-me
+./manage.sh start
+```
+
+This single command will:
+1. Start PostgreSQL in Docker (if not running)
+2. Run database migrations (if needed)
+3. Start backend at http://localhost:3000
+4. Start frontend at http://localhost:5173
+
+**Optional: Open Prisma Studio**
+```bash
+./manage.sh studio
+# Database UI will be at http://localhost:5555
+```
+
+**Stop everything:**
+```bash
+./manage.sh stop
+```
+
+### Health Check
+
+Check status of all services:
+```bash
+./manage.sh status
+```
+
+This shows:
+- PostgreSQL container status
+- Backend process (PID)
+- Frontend process (PID)
+- Prisma Studio status (if running)
+
+---
+
+## 📖 How to Use
+
+### 1. Register & Login
+- Go to http://localhost:5173/register
+- Enter email and password (min 8 chars, must include uppercase, lowercase, and number)
+- Or login with existing account
+
+### 2. Complete Your Profile
+- Click **"My Profile"** → **"Edit Profile"**
+- Add: username, first name, last name, about me, profile picture
+- Select your location from 20 cities
+- Save changes
+
+### 3. Add Bio Information
+- Click **"Edit Bio"**
+- Select gender and age
+- Add interests (e.g., "hiking", "photography", "reading")
+- Add hobbies, music preferences, food preferences
+- Describe what you're looking for in matches
+- **Optional**: Set maximum distance for proximity matching (1-10000 km)
+- Save bio
+
+### 4. Browse Recommendations
+- Go to **"Recommendations"**
+- See compatibility scores (%) for each match
+- Click **"Connect"** to send connection request
+- Click **"✕"** to dismiss (won't show again)
+- View profile details for each recommendation
+
+### 5. Manage Connections
+- Go to **"Connections"**
+- **Incoming Requests**: Accept or reject requests from others
+- **Sent Requests**: View your pending requests
+- **My Connections**: See all accepted connections
+- Click **"Message"** to start chatting
+- Click **"Disconnect"** to remove connection
+
+### 6. Real-time Chat
+- Go to **"Messages"** or click **"Message"** on a connection
+- Type and send messages
+- See typing indicators when other person is typing
+- Online/offline status shown as colored badge
+- Unread message count appears in chat list
+- Messages marked as read when viewed
+
+---
+
+## 🔌 API Endpoints
+
+### Authentication (6 endpoints)
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/auth/logout` - Logout user
+- `POST /api/auth/forgot-password` - Request password reset
+- `POST /api/auth/reset-password` - Reset password with token
+- `GET /api/auth/verify-reset-token/:token` - Verify reset token validity
+
+### Users/Profile (11 endpoints)
+- `GET /api/users/me` - Get current user
+- `GET /api/users/me/profile` - Get current user's profile
+- `GET /api/users/me/bio` - Get current user's bio
+- `GET /api/users/me/profile/completion` - Check profile completion status
+- `PUT /api/users/me/profile` - Update profile
+- `PUT /api/users/me/bio` - Update bio
+- `POST /api/users/me/profile/picture` - Upload profile picture
+- `DELETE /api/users/me/profile/picture` - Delete profile picture
+- `GET /api/users/:id` - Get user by ID (restricted access)
+- `GET /api/users/:id/profile` - Get user's profile (restricted access)
+- `GET /api/users/:id/bio` - Get user's bio (restricted access)
+
+### Recommendations (4 endpoints)
+- `GET /api/recommendations` - Get recommendations (query: limit)
+- `GET /api/recommendations/count` - Get recommendation count
+- `POST /api/recommendations/:userId/dismiss` - Dismiss recommendation
+- `DELETE /api/recommendations/dismissed` - Clear all dismissed recommendations
+
+### Connections (8 endpoints)
+- `GET /api/connections` - Get all connections
+- `GET /api/connections/count` - Get connection count
+- `GET /api/connections/requests/incoming` - Get incoming requests
+- `GET /api/connections/requests/outgoing` - Get outgoing requests
+- `POST /api/connections/request/:userId` - Send connection request
+- `PUT /api/connections/requests/:userId/accept` - Accept request
+- `PUT /api/connections/requests/:userId/reject` - Reject request
+- `GET /api/connections/status/:userId` - Get connection status
+- `DELETE /api/connections/:userId` - Disconnect
+
+### Chat (6 endpoints)
+- `GET /api/chats` - Get all chats
+- `GET /api/chats/with/:userId` - Get or create chat with user
+- `GET /api/chats/:chatId/messages` - Get messages (query: page, limit)
+- `GET /api/chats/:chatId/details` - Get chat details
+- `POST /api/chats/:chatId/messages` - Send message
+- `PUT /api/chats/:chatId/read` - Mark messages as read
+
+### Locations (1 endpoint)
+- `GET /api/locations` - Get all available locations (20 cities)
+
+**Total: 36+ REST API endpoints**
+
+### Socket.IO Events
+
+**Client → Server:**
+- `join_chat` - Join chat room
+- `leave_chat` - Leave chat room
+- `send_message` - Send message
+- `typing_start` - Start typing
+- `typing_stop` - Stop typing
+
+**Server → Client:**
+- `new_message` - New message received
+- `new_message_notification` - Message notification for other chats
+- `user_typing` - User is typing
+- `user_stopped_typing` - User stopped typing
+- `user_status_changed` - User online/offline status
+
+## 🧪 Testing
+
+### Seeded Test Users
+The database is seeded with **120 test users** with various profiles:
+- **Email pattern**: `firstname{number}@example.com` (e.g., `joseph2@example.com`, `svetlana3@example.com`)
+- **Password**: `Password123` (all users)
+- **Locations**: Distributed across 70+ cities worldwide including:
+  - **Europe**: Berlin, Munich, London, Manchester, Paris, Lyon, Barcelona, Madrid, Amsterdam, Rome, Milan
+  - **Finland**: Helsinki, Espoo, Tampere, Vantaa, Oulu, Turku, Jyväskylä, Kuopio, Lahti, Pori, Varkaus
+  - **North America**: New York, Los Angeles, Toronto, Vancouver
+  - **Asia**: Tokyo, Osaka, Seoul, Beijing, Shanghai, Hong Kong, Singapore, Bangkok, Mumbai, Delhi
+  - **Middle East**: Dubai, Riyadh, Tel Aviv, Cairo
+  - **Africa**: Nairobi, Johannesburg, Cape Town, Lagos
+  - **Oceania**: Sydney, Melbourne
+- **Profiles**: Complete profiles with username, about me, interests, hobbies, music preferences, food preferences, and travel style
+- **Interests**: 5-10 varied interests per user to test matching algorithm
+- **Connections**: Pre-seeded with 10 accepted connections between users
+- **Chats**: Pre-seeded with sample chat messages for testing
+
+### Manual Testing Guide
+
+**Recommended Test Flow:**
+1. Login with `joseph2@example.com` / `Password123`
+2. Visit **Recommendations** - see sorted matches with compatibility scores
+3. Send connection requests to high-scoring matches
+4. Login with another account (e.g., `svetlana3@example.com`) and accept
+5. Navigate to **Connections** → **My Connections**
+6. Click **"Start Chat"** or **"Message"** button
+7. Test real-time messaging with typing indicators
+8. Open a second browser/incognito window to test real-time updates
+9. Test profile viewing by clicking usernames/avatars in connections and chat
+10. Try dismissing recommendations and verify they don't reappear
+
+---
+
+## 🔐 Security Features
+
+- ✅ **Bcrypt Password Hashing**: 10 salt rounds for secure password storage
+- ✅ **JWT Authentication**: Secure token-based authentication
+- ✅ **Protected Routes**: Middleware ensures only authenticated users access protected resources
+- ✅ **Email Privacy**: Email addresses never exposed in API responses to other users
+- ✅ **HTTP 404 for Unauthorized Access**: Returns 404 (not 403) to prevent user enumeration
+- ✅ **Request Validation**: Express-validator on all input
+- ✅ **Rate Limiting**: Prevents brute force attacks
+- ✅ **CORS Configuration**: Restricts cross-origin requests
+- ✅ **File Upload Security**: File type and size validation
+- ✅ **Environment Variables**: Validated and type-checked on startup
+
+---
+
+## 🎨 UI/UX Features
+
+- ✅ **Responsive Design**: Mobile-first with Tailwind CSS breakpoints
+- ✅ **Real-time Updates**: Instant messaging and status changes via Socket.IO
+- ✅ **Loading States**: Skeleton UI during data fetching
+- ✅ **Error Handling**: User-friendly error messages
+- ✅ **Type Safety**: Full TypeScript coverage (strict mode)
+- ✅ **Modern Styling**: Tailwind CSS v4 with utility classes
+- ✅ **Protected Navigation**: React Router guards
+- ✅ **State Management**: React Query for server state with automatic caching
+- ✅ **Progressive Loading**: IDs loaded first, then user data fetched progressively
+- ✅ **Empty States**: Helpful messages and CTAs when no data
+
+---
+
+## 📝 Database Schema
+
+**8 Prisma Models:**
+
+1. **User** - Authentication and core user data
+2. **Profile** - User profile information (username, name, about me, picture)
+3. **Bio** - Biographical data for matching (interests, hobbies, music, food, travel, lookingFor fields, maxDistance)
+4. **Location** - Geographic data (70+ cities with GPS coordinates)
+5. **Connection** - Connection requests and status (pending/accepted)
+6. **Chat** - Chat conversations between connected users
+7. **Message** - Individual chat messages with timestamps
+8. **DismissedRecommendation** - Tracks dismissed recommendations (never shown again)
+
+### Visual Schema Diagram
+
+![Database Schema](docs/database-schema.png)
+
+*Interactive diagram available at [dbdiagram.io](https://dbdiagram.io/) - paste content from `database-diagram.dbml`*
+
+### Key Relationships
+- **User → Profile**: One-to-one (each user has exactly one profile)
+- **User → Bio**: One-to-one (each user has exactly one bio)
+- **Bio → Location**: Many-to-one (many users can be in same location)
+- **User → Connection**: One-to-many (user can have many connections)
+  - Bidirectional: user can be both requester and receiver
+  - Status: PENDING, ACCEPTED, REJECTED
+- **User → Chat**: One-to-many (user participates in many chats)
+  - Each chat has exactly 2 participants (user1, user2)
+- **Chat → Message**: One-to-many (each chat has many messages)
+- **User → DismissedRecommendation**: One-to-many (tracks dismissed users)
+
+**Key Features:**
+- Referential integrity with foreign keys
+- Cascade deletes for data consistency (deleting user removes all related data)
+- Indexed fields for query performance (email, locationId, chatId, etc.)
+- Timestamps on all models (createdAt, updatedAt)
+- Nullable fields for optional data (profile picture, maxDistance, etc.)
+
+**View Interactive Diagram:**
+- See `backend/prisma/schema.prisma` for full Prisma schema
+- See `database-diagram.dbml` for dbdiagram.io code
+- Visualize at [dbdiagram.io](https://dbdiagram.io/) - paste content from `database-diagram.dbml`
+
+---
+
+## 🚀 Deployment
+
+### Production Build
+
+**Build backend:**
+```bash
+cd backend
+npm run build
+```
+
+This creates optimized JavaScript files in `backend/dist/` directory.
+
+**Build frontend:**
+```bash
+cd frontend
+npm run build
+```
+
+This creates optimized static files in `frontend/dist/` directory.
+
+### Running in Production
+
+**Backend:**
+```bash
+cd backend
+npm run start:prod
+```
+
+Or use the management script in production mode:
+```bash
+./manage.sh start --prod
+```
+
+**Environment variables for production:**
+- Change `JWT_SECRET` to a strong random string (min 32 characters)
+- Set `NODE_ENV=production`
+- Configure production `DATABASE_URL` (managed PostgreSQL instance)
+- Set appropriate `CORS_ORIGIN` (your domain)
+- Set `ENABLE_RATE_LIMITING=true`
+
+### Frontend Deployment
+
+**Serve with static file server:**
+- **Nginx** - Fast and reliable
+- **Vercel** - Deploy with `vercel` command
+- **Netlify** - Drag & drop `dist/` folder
+- **Any CDN** - Upload `dist/` contents
+
+**Build output (`frontend/dist/`):**
+- Minified JavaScript (~121 KB gzipped)
+- Optimized CSS (~6 KB gzipped)
+- Tree-shaking removes unused code
+- Code splitting for faster loads
+- All assets hashed for cache busting
+
+---
+
+## 🤝 Contributing
+
+This is a complete educational project demonstrating full-stack TypeScript development. 
+
+**Key learnings:**
+- Full-stack TypeScript architecture
+- Real-time WebSocket communication
+- Algorithm design and optimization
+- Database schema design with Prisma
+- Modern React patterns (hooks, context, query)
+- Security best practices
+- API design (RESTful + Socket.IO)
+
+---
+
+## 📄 License
+
+MIT License - feel free to use this project for learning purposes.
+
+---
+
+## 👨‍💻 Author
+
+**Match-Me** - A comprehensive full-stack dating platform demonstrating modern web development practices.
+
+Built with ❤️ using React, TypeScript, Node.js, and PostgreSQL.
+
+---
+
+## 🙏 Acknowledgments
+
+- React team for React 19
+- Prisma team for excellent ORM
+- Tailwind CSS for utility-first CSS
+- Socket.IO for real-time capabilities
+- All open-source contributors
+
+---
+
+**Ready to find your match?** 🚀
+
+Start the servers and visit **http://localhost:5173**
+
