@@ -1,0 +1,191 @@
+import { Request, Response, NextFunction } from 'express';
+import chatService from '../services/chat.service';
+
+export class ChatController {
+  /**
+   * GET /api/chats
+   * Get all chats for the current user
+   */
+  async getChats(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+
+      const chatIds = await chatService.getChatsByUserId(userId);
+
+      res.status(200).json({
+        chats: chatIds,
+        count: chatIds.length,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/chats/with/:userId
+   * Get or create a chat with another user
+   */
+  async getOrCreateChat(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const { userId: otherUserId } = req.params;
+
+      const chatId = await chatService.getOrCreateChat(userId, otherUserId);
+
+      res.status(200).json({
+        chatId,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('only chat with connected')) {
+        res.status(403).json({ error: error.message });
+        return;
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/chats/:chatId/messages
+   * Get messages from a chat with pagination
+   */
+  async getMessages(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const { chatId } = req.params;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+
+      if (page < 1) {
+        res.status(400).json({ error: 'Page must be >= 1' });
+        return;
+      }
+
+      if (limit < 1 || limit > 100) {
+        res.status(400).json({ error: 'Limit must be between 1 and 100' });
+        return;
+      }
+
+      const messages = await chatService.getMessages(chatId, userId, page, limit);
+
+      res.status(200).json({
+        messages,
+        count: messages.length,
+        page,
+        limit,
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Chat not found') {
+          res.status(404).json({ error: error.message });
+          return;
+        }
+        if (error.message.includes('not a participant')) {
+          res.status(403).json({ error: error.message });
+          return;
+        }
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/chats/:chatId/messages
+   * Send a message in a chat
+   */
+  async sendMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const { chatId } = req.params;
+      const { content } = req.body;
+
+      if (!content || typeof content !== 'string' || content.trim().length === 0) {
+        res.status(400).json({ error: 'Message content is required' });
+        return;
+      }
+
+      if (content.length > 5000) {
+        res.status(400).json({ error: 'Message content too long (max 5000 characters)' });
+        return;
+      }
+
+      const message = await chatService.sendMessage(chatId, userId, content.trim());
+
+      res.status(201).json({
+        message: 'Message sent successfully',
+        messageId: message.id,
+        createdAt: message.createdAt,
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Chat not found') {
+          res.status(404).json({ error: error.message });
+          return;
+        }
+        if (error.message.includes('not a participant')) {
+          res.status(403).json({ error: error.message });
+          return;
+        }
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * PUT /api/chats/:chatId/read
+   * Mark all messages in a chat as read
+   */
+  async markAsRead(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const { chatId } = req.params;
+
+      const count = await chatService.markAsRead(chatId, userId);
+
+      res.status(200).json({
+        message: 'Messages marked as read',
+        count,
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Chat not found') {
+          res.status(404).json({ error: error.message });
+          return;
+        }
+        if (error.message.includes('not a participant')) {
+          res.status(403).json({ error: error.message });
+          return;
+        }
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/chats/:chatId/details
+   * Get chat details
+   */
+  async getChatDetails(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const { chatId } = req.params;
+
+      const details = await chatService.getChatDetails(chatId, userId);
+
+      res.status(200).json(details);
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Chat not found') {
+          res.status(404).json({ error: error.message });
+          return;
+        }
+        if (error.message.includes('not a participant')) {
+          res.status(403).json({ error: error.message });
+          return;
+        }
+      }
+      next(error);
+    }
+  }
+}
+
+export default new ChatController();
