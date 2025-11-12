@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Global resets and base styles */
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Ensure input fields have visible text */
+input,
+textarea,
+select {
+  color: #1f2937; /* gray-800 for good contrast */
+  background-color: white;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af; /* gray-400 for placeholder */
+}
+
+/* Fix for dark mode if browser prefers it */
+@media (prefers-color-scheme: dark) {
+  /* Override browser dark mode for this app */
+  body {
+    background-color: white;
+    color: #1f2937;
+  }
+  
+  input,
+  textarea,
+  select {
+    color: #1f2937;
+    background-color: white;
+  }
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fun animations */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.animate-shake {
+  animation: shake 0.5s;
+}
+
+/* Smooth gradient animation */
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 3s ease infinite;
+}

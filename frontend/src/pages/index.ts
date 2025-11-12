@@ -1,0 +1,11 @@
+export { LoginPage } from './LoginPage';
+export { RegisterPage } from './RegisterPage';
+export { HomePage } from './HomePage';
+export { ProfilePage } from './ProfilePage';
+export { EditProfilePage } from './EditProfilePage';
+export { EditBioPage } from './EditBioPage';
+export { RecommendationsPage } from './RecommendationsPage';
+export { ConnectionsPage } from './ConnectionsPage';
+export { ChatPage } from './ChatPage';
+export { ForgotPasswordPage } from './ForgotPasswordPage';
+export { ResetPasswordPage } from './ResetPasswordPage';
