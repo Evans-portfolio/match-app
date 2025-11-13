@@ -6,6 +6,8 @@ import { connectionService } from '../services/connection.service';
 import { userService } from '../services/user.service';
 import { UserCard } from '../components/common/UserCard';
 import type { User } from '../types';
+import { FaEdit, FaSearch } from 'react-icons/fa';
+import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 interface RecommendationWithUser {
   userId: string;
@@ -114,9 +116,21 @@ export function RecommendationsPage() {
         <nav className="bg-white shadow-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
-              <Link to="/" className="text-2xl font-bold text-blue-600">
-                Match-Me
+              <Link to="/" className="text-2xl font-bold text-blue-600 flex items-center space-x-2">
+                <MatchMeLogo size="sm" showText={false} />
+                <span>Match-Me</span>
               </Link>
+              <div className="flex space-x-4">
+                <Link to="/profile" className="text-gray-600 hover:text-gray-900">
+                  My Profile
+                </Link>
+                <Link to="/edit-profile" className="text-gray-600 hover:text-gray-900">
+                  Edit Profile
+                </Link>
+                <Link to="/connections" className="text-gray-600 hover:text-gray-900">
+                  Connections
+                </Link>
+              </div>
             </div>
           </div>
         </nav>
@@ -159,7 +173,7 @@ export function RecommendationsPage() {
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
             {isProfileIncomplete ? (
               <>
-                <div className="text-6xl mb-4">📝</div>
+                <FaEdit className="text-blue-600 text-6xl mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                   Complete Your Profile
                 </h2>
@@ -276,7 +290,7 @@ export function RecommendationsPage() {
           </div>
         ) : !isLoading ? (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🔍</div>
+            <FaSearch className="text-gray-400 text-6xl mx-auto mb-4" />
             <h2 className="text-2xl font-semibold text-gray-900 mb-2">
               No recommendations yet
             </h2>

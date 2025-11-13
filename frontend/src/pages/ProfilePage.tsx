@@ -2,6 +2,21 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { userService } from '../services/user.service';
 import type { MyProfile } from '../types';
+import { 
+  FaHome, 
+  FaEdit, 
+  FaBullseye, 
+  FaExclamationTriangle, 
+  FaMapMarkerAlt,
+  FaUserCircle,
+  FaPalette,
+  FaUtensils,
+  FaPlane,
+  FaComments,
+  FaMusic,
+  FaUserTie
+} from 'react-icons/fa';
+import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 export function ProfilePage() {
   const [searchParams] = useSearchParams();
@@ -49,7 +64,7 @@ export function ProfilePage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-pink-50 px-4">
         <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 border-4 border-red-200 text-center">
-          <div className="text-6xl mb-4">😕</div>
+          <FaExclamationTriangle className="text-red-500 text-6xl mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Oops! Profile not found</h2>
           <p className="text-gray-600 mb-6">We couldn't load this profile. It might not exist or you don't have permission to view it.</p>
           <Link
@@ -82,16 +97,17 @@ export function ProfilePage() {
               <span>Back</span>
             </button>
             <div className="flex items-center space-x-3">
-              <span className="text-4xl">🌟</span>
+              <MatchMeLogo size="sm" showText={false} />
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 Profile
               </h1>
             </div>
             <Link
               to="/"
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all font-semibold"
+              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all font-semibold flex items-center space-x-2"
             >
-              🏠 Home
+              <FaHome />
+              <span>Home</span>
             </Link>
           </div>
         </div>
@@ -118,7 +134,7 @@ export function ProfilePage() {
                   />
                 ) : (
                   <div className="w-32 h-32 rounded-full border-6 border-white shadow-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center ring-4 ring-blue-200">
-                    <span className="text-5xl">👤</span>
+                    <FaUserCircle className="text-white text-5xl" />
                   </div>
                 )}
                 {profileComplete && (
@@ -139,7 +155,7 @@ export function ProfilePage() {
               )}
               {user.location && (
                 <p className="text-md text-gray-500 mt-2 flex items-center justify-center">
-                  <span className="mr-2">📍</span>
+                  <FaMapMarkerAlt className="mr-2" />
                   {user.location.name}, {user.location.country}
                 </p>
               )}
@@ -150,15 +166,17 @@ export function ProfilePage() {
               <div className="flex justify-center gap-4 mb-8">
                 <Link
                   to="/profile/edit"
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg"
+                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
                 >
-                  ✏️ Edit Profile
+                  <FaEdit />
+                  <span>Edit Profile</span>
                 </Link>
                 <Link
                   to="/profile/edit-bio"
-                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg"
+                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
                 >
-                  🎯 Edit Interests
+                  <FaBullseye />
+                  <span>Edit Interests</span>
                 </Link>
               </div>
             )}
@@ -167,7 +185,7 @@ export function ProfilePage() {
             {isOwnProfile && !profileComplete && (
               <div className="mb-8 bg-gradient-to-r from-yellow-50 to-amber-50 border-4 border-yellow-300 rounded-2xl p-6">
                 <div className="flex items-start">
-                  <span className="text-4xl mr-4">⚠️</span>
+                  <FaExclamationTriangle className="text-yellow-600 text-4xl mr-4" />
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-yellow-800 mb-2">
                       Complete Your Profile!
@@ -190,7 +208,7 @@ export function ProfilePage() {
             {user.aboutMe && (
               <div className="mb-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border-2 border-blue-200">
                 <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-                  <span className="mr-2">💭</span>
+                  <FaComments className="mr-2" />
                   About Me
                 </h3>
                 <p className="text-gray-700 leading-relaxed">{user.aboutMe}</p>
@@ -204,7 +222,7 @@ export function ProfilePage() {
                 {user.bio.interests && user.bio.interests.length > 0 && (
                   <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-200">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                      <span className="mr-2">🎯</span>
+                      <FaBullseye className="mr-2" />
                       Interests
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -224,7 +242,7 @@ export function ProfilePage() {
                 {user.bio.hobbies && user.bio.hobbies.length > 0 && (
                   <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-6 border-2 border-indigo-200">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                      <span className="mr-2">🎨</span>
+                      <FaPalette className="mr-2" />
                       Hobbies
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -244,7 +262,7 @@ export function ProfilePage() {
                 {user.bio.musicGenres && user.bio.musicGenres.length > 0 && (
                   <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-200">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                      <span className="mr-2">🎸</span>
+                      <FaMusic className="mr-2" />
                       Music Genres
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -264,7 +282,7 @@ export function ProfilePage() {
                 {user.bio.foodPreferences && user.bio.foodPreferences.length > 0 && (
                   <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-2xl p-6 border-2 border-cyan-200">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                      <span className="mr-2">🍕</span>
+                      <FaUtensils className="mr-2" />
                       Food Preferences
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -284,7 +302,7 @@ export function ProfilePage() {
                 {user.bio.travelStyle && (
                   <div className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-2xl p-6 border-2 border-teal-200">
                     <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-                      <span className="mr-2">✈️</span>
+                      <FaPlane className="mr-2" />
                       Travel Style
                     </h3>
                     <p className="text-lg font-medium text-gray-800">{user.bio.travelStyle}</p>
@@ -296,7 +314,7 @@ export function ProfilePage() {
             {/* Empty State */}
             {(!user.bio || !profileComplete) && !isOwnProfile && (
               <div className="text-center py-12">
-                <div className="text-6xl mb-4">🤷</div>
+                <FaUserTie className="text-gray-400 text-6xl mx-auto mb-4" />
                 <p className="text-xl text-gray-600">This user hasn't completed their profile yet</p>
               </div>
             )}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '../services/auth.service';
+import { FaEnvelope } from 'react-icons/fa';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -53,8 +54,8 @@ export function ForgotPasswordPage() {
               
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                    📧 Email
+                  <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                    <FaEnvelope className="mr-2" /> Email
                   </label>
                   <input
                     id="email"

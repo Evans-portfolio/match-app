@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks';
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 export function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -64,19 +66,16 @@ export function RegisterPage() {
         <div className="bg-white rounded-3xl shadow-2xl p-8 transform transition-all duration-300 hover:scale-105 hover:shadow-3xl border-4 border-indigo-200">
           {/* Logo/Title */}
           <div className="text-center mb-8">
-            <div className="text-6xl mb-4">🎯</div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
-              Match-Me
-            </h1>
-            <p className="text-gray-600 text-sm">Start your journey to amazing connections!</p>
+            <MatchMeLogo size="xl" />
+            <p className="text-gray-600 text-sm mt-2">Start your journey to amazing connections!</p>
           </div>
 
           <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">Join the Community!</h2>
           
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                📧 Email
+              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                <FaEnvelope className="mr-2" /> Email
               </label>
               <input
                 id="email"
@@ -90,8 +89,8 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                🔒 Password
+              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                <FaLock className="mr-2" /> Password
               </label>
               <div className="relative">
                 <input
@@ -110,7 +109,7 @@ export function RegisterPage() {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? "🙈" : "👁️"}
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
               <p className="mt-1 text-xs text-gray-500">
@@ -139,7 +138,7 @@ export function RegisterPage() {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
                   aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 >
-                  {showConfirmPassword ? "🙈" : "👁️"}
+                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
             </div>

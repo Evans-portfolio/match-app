@@ -1,5 +1,12 @@
 import { useAuth } from '../hooks';
 import { Link } from 'react-router-dom';
+import { 
+  FaUserCircle, 
+  FaBullseye, 
+  FaComments, 
+  FaNetworkWired
+} from 'react-icons/fa';
+import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 export function HomePage() {
   const { logout } = useAuth();
@@ -11,7 +18,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-20 items-center">
             <div className="flex items-center space-x-3">
-              <span className="text-4xl">🌟</span>
+              <MatchMeLogo size="sm" showText={false} />
               <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 Match-Me
               </h1>
@@ -30,8 +37,8 @@ export function HomePage() {
         {/* Hero Section */}
         <div className="text-center mb-16 relative">
           <div className="inline-block mb-6">
-            <div className="flex items-center justify-center space-x-3 text-5xl">
-              <span>🎯</span>
+            <div className="flex items-center justify-center space-x-3">
+              <FaBullseye className="text-blue-600 text-5xl" />
             </div>
           </div>
           <h2 className="text-5xl font-bold bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent mb-6">
@@ -53,8 +60,8 @@ export function HomePage() {
             className="group bg-white rounded-3xl shadow-xl p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-4 border-blue-200"
           >
             <div className="text-center">
-              <div className="text-6xl mb-4 transform group-hover:scale-110 transition-transform">
-                👤
+              <div className="mb-4 transform group-hover:scale-110 transition-transform">
+                <FaUserCircle className="text-blue-600 text-6xl mx-auto" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">My Profile</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
@@ -69,8 +76,8 @@ export function HomePage() {
             className="group bg-white rounded-3xl shadow-xl p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-4 border-indigo-200"
           >
             <div className="text-center">
-              <div className="text-6xl mb-4 transform group-hover:scale-110 transition-transform">
-                🎯
+              <div className="mb-4 transform group-hover:scale-110 transition-transform">
+                <FaBullseye className="text-indigo-600 text-6xl mx-auto" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Discover</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
@@ -85,8 +92,8 @@ export function HomePage() {
             className="group bg-white rounded-3xl shadow-xl p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-4 border-purple-200"
           >
             <div className="text-center">
-              <div className="text-6xl mb-4 transform group-hover:scale-110 transition-transform">
-                👥
+              <div className="mb-4 transform group-hover:scale-110 transition-transform">
+                <FaNetworkWired className="text-purple-600 text-6xl mx-auto" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Connections</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
@@ -101,8 +108,8 @@ export function HomePage() {
             className="group bg-white rounded-3xl shadow-xl p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-4 border-blue-200"
           >
             <div className="text-center">
-              <div className="text-6xl mb-4 transform group-hover:scale-110 transition-transform">
-                💬
+              <div className="mb-4 transform group-hover:scale-110 transition-transform">
+                <FaComments className="text-blue-600 text-6xl mx-auto" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Messages</h3>
               <p className="text-sm text-gray-600 leading-relaxed">
@@ -196,7 +203,7 @@ export function HomePage() {
         {/* Footer tagline */}
         <div className="text-center mt-12">
           <p className="text-gray-600 text-lg font-medium">
-            Made with 💙 for connecting people through shared passions
+            Professional networking made personal
           </p>
         </div>
       </main>

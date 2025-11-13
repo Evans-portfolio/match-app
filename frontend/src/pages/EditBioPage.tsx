@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { userService } from '../services/user.service';
+import { FaGlobe } from 'react-icons/fa';
 
 export function EditBioPage() {
   const navigate = useNavigate();
@@ -317,8 +318,8 @@ export function EditBioPage() {
 
             {/* Max Distance - Proximity Filter (Requirement #50) */}
             <div>
-              <label htmlFor="maxDistance" className="block text-sm font-medium text-gray-700 mb-1">
-                Maximum Distance (km) 🌍
+              <label htmlFor="maxDistance" className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                Maximum Distance (km) <FaGlobe className="ml-2" />
               </label>
               <p className="text-xs text-gray-500 mb-2">
                 Leave empty for city-based matching, or set a radius for proximity-based filtering

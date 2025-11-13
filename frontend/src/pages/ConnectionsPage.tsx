@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { connectionService } from '../services/connection.service';
 import type { ConnectionRequest } from '../services/connection.service';
+import { FaHandshake, FaInbox, FaPaperPlane } from 'react-icons/fa';
 
 export function ConnectionsPage() {
   const queryClient = useQueryClient();
@@ -281,7 +282,7 @@ export function ConnectionsPage() {
                 )
               ) : (
                 <div className="text-center py-12">
-                  <div className="text-6xl mb-4">📬</div>
+                  <FaInbox className="text-gray-400 text-6xl mx-auto mb-4" />
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">No incoming requests</h2>
                   <p className="text-gray-600">You don't have any pending connection requests</p>
                 </div>
@@ -303,7 +304,7 @@ export function ConnectionsPage() {
                 )
               ) : (
                 <div className="text-center py-12">
-                  <div className="text-6xl mb-4">📤</div>
+                  <FaPaperPlane className="text-gray-400 text-6xl mx-auto mb-4" />
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">No sent requests</h2>
                   <p className="text-gray-600 mb-6">You haven't sent any connection requests yet</p>
                   <Link
@@ -331,7 +332,7 @@ export function ConnectionsPage() {
                 )
               ) : (
                 <div className="text-center py-12">
-                  <div className="text-6xl mb-4">🤝</div>
+                  <FaHandshake className="text-gray-400 text-6xl mx-auto mb-4" />
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">No connections yet</h2>
                   <p className="text-gray-600 mb-6">Start connecting with people you like</p>
                   <Link
