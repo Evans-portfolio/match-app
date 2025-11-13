@@ -611,6 +611,16 @@ reset_database() {
         return
     fi
     
+    # Check if PostgreSQL is running, start if not
+    if ! docker ps | grep -q matchme_postgres; then
+        print_info "PostgreSQL is not running. Starting..."
+        cd "$PROJECT_DIR"
+        docker-compose up -d
+        print_step "Waiting for PostgreSQL to be ready..."
+        wait_for_postgres
+        print_success "PostgreSQL is ready"
+    fi
+    
     cd "$BACKEND_DIR"
     
     # Export DATABASE_URL
