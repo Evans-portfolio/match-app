@@ -1,0 +1,234 @@
+import prisma from '../config/db';
+import { calculateMutualScore, sortByScore } from '../utils/scoring.utils';
+import { isWithinDistance } from '../utils/distance.utils';
+
+export class RecommendationService {
+  /**
+   * Get recommendations for a user
+   * Returns up to `limit` user IDs sorted by match score
+   * Filters by location (Requirement #14) or proximity (Requirement #50)
+   */
+  async getRecommendations(userId: string, limit: number = 10): Promise<string[]> {
+    // Check if user's profile is completed
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { 
+        bio: true,
+        profile: {
+          include: { location: true }
+        }
+      },
+    });
+
+    if (!user || !user.bio || !user.bio.isCompleted) {
+      throw new Error('Profile must be completed to view recommendations');
+    }
+
+    // Get all dismissed recommendation IDs for this user
+    const dismissed = await prisma.dismissedRecommendation.findMany({
+      where: { userId },
+      select: { dismissedUserId: true },
+    });
+    const dismissedIds = dismissed.map((d) => d.dismissedUserId);
+
+    // Get all user connections (both incoming and outgoing)
+    const connections = await prisma.connection.findMany({
+      where: {
+        OR: [{ requesterId: userId }, { receiverId: userId }],
+      },
+      select: { requesterId: true, receiverId: true },
+    });
+
+    // Extract connected user IDs
+    const connectedIds = connections.map((c) =>
+      c.requesterId === userId ? c.receiverId : c.requesterId
+    );
+
+    // Exclude: self, dismissed users, and connected users
+    const excludedIds = [userId, ...dismissedIds, ...connectedIds];
+
+    // Check if user has proximity-based preference (bonus feature #50)
+    const maxDistance = (user.bio as any).maxDistance as number | null;
+    const hasLocation = user.profile?.location !== null && 
+                       user.profile?.location !== undefined;
+    const useProximity = maxDistance !== null && 
+                        hasLocation &&
+                        user.profile?.location?.latitude !== null &&
+                        user.profile?.location?.longitude !== null;
+
+    let candidates;
+
+    if (useProximity) {
+      // Proximity-based filtering (Requirement #50)
+      const userLat = user.profile!.location!.latitude!;
+      const userLon = user.profile!.location!.longitude!;
+      const maxDist = maxDistance!;
+
+      // Get all users with completed bios and coordinates
+      const allCandidates = await prisma.user.findMany({
+        where: {
+          id: { notIn: excludedIds },
+          bio: { isCompleted: true },
+          profile: {
+            location: {
+              latitude: { not: null },
+              longitude: { not: null },
+            },
+          },
+        },
+        include: { 
+          bio: true,
+          profile: {
+            include: { location: true }
+          }
+        },
+      });
+
+      // Filter by distance
+      candidates = allCandidates.filter(candidate => {
+        const candidateLat = candidate.profile?.location?.latitude ?? null;
+        const candidateLon = candidate.profile?.location?.longitude ?? null;
+        
+        return isWithinDistance(
+          userLat,
+          userLon,
+          candidateLat,
+          candidateLon,
+          maxDist
+        );
+      });
+    } else {
+      // City-based filtering (Requirement #14) - only if user has location
+      // If no location is set, show all users (for initial setup)
+      const locationFilter = user.profile?.locationId 
+        ? { profile: { locationId: user.profile.locationId } }
+        : {}; // No location filter - return all candidates
+
+      candidates = await prisma.user.findMany({
+        where: {
+          id: { notIn: excludedIds },
+          bio: { isCompleted: true },
+          ...locationFilter,
+        },
+        include: { 
+          bio: true,
+          profile: {
+            include: { location: true }
+          }
+        },
+      });
+    }
+
+    // Calculate MUTUAL match scores (bidirectional matching for better quality)
+    const scored = candidates.map((candidate) => ({
+      id: candidate.id,
+      score: calculateMutualScore(user.bio!, candidate.bio!),
+    }));
+
+    // Sort by score (descending) and return top `limit` IDs
+    const sorted = sortByScore(scored);
+    return sorted.slice(0, limit).map((item) => item.id);
+  }
+
+  /**
+   * Dismiss a recommendation
+   * Adds the dismissed user to the DismissedRecommendation table
+   */
+  async dismissRecommendation(userId: string, dismissedUserId: string): Promise<void> {
+    // Validate that dismissed user exists
+    const dismissedUser = await prisma.user.findUnique({
+      where: { id: dismissedUserId },
+    });
+
+    if (!dismissedUser) {
+      throw new Error('Dismissed user not found');
+    }
+
+    // Check if already dismissed
+    const existing = await prisma.dismissedRecommendation.findUnique({
+      where: {
+        userId_dismissedUserId: {
+          userId,
+          dismissedUserId,
+        },
+      },
+    });
+
+    if (existing) {
+      return; // Already dismissed, no-op
+    }
+
+    // Create dismissed recommendation record
+    await prisma.dismissedRecommendation.create({
+      data: {
+        userId,
+        dismissedUserId,
+      },
+    });
+  }
+
+  /**
+   * Get the count of available recommendations
+   * (Useful for UI to show "X new recommendations")
+   */
+  async getRecommendationCount(userId: string): Promise<number> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { 
+        bio: true,
+        profile: {
+          include: { location: true }
+        }
+      },
+    });
+
+    if (!user || !user.bio || !user.bio.isCompleted) {
+      return 0;
+    }
+
+    const dismissed = await prisma.dismissedRecommendation.findMany({
+      where: { userId },
+      select: { dismissedUserId: true },
+    });
+    const dismissedIds = dismissed.map((d) => d.dismissedUserId);
+
+    const connections = await prisma.connection.findMany({
+      where: {
+        OR: [{ requesterId: userId }, { receiverId: userId }],
+      },
+      select: { requesterId: true, receiverId: true },
+    });
+
+    const connectedIds = connections.map((c) =>
+      c.requesterId === userId ? c.receiverId : c.requesterId
+    );
+
+    const excludedIds = [userId, ...dismissedIds, ...connectedIds];
+
+    // Build location filter
+    const locationFilter = user.profile?.locationId 
+      ? { profile: { locationId: user.profile.locationId } }
+      : {};
+
+    const count = await prisma.user.count({
+      where: {
+        id: { notIn: excludedIds },
+        bio: { isCompleted: true },
+        ...locationFilter,
+      },
+    });
+
+    return count;
+  }
+
+  /**
+   * Clear dismissed recommendations (admin/testing feature)
+   */
+  async clearDismissed(userId: string): Promise<void> {
+    await prisma.dismissedRecommendation.deleteMany({
+      where: { userId },
+    });
+  }
+}
+
+export default new RecommendationService();

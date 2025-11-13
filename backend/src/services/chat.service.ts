@@ -1,0 +1,294 @@
+import prisma from '../config/db';
+import connectionService from './connection.service';
+
+export class ChatService {
+  /**
+   * Get or create a chat between two users
+   * Only works if users are connected
+   */
+  async getOrCreateChat(user1Id: string, user2Id: string): Promise<string> {
+    // Check if users are connected
+    const areConnected = await connectionService.areConnected(user1Id, user2Id);
+    if (!areConnected) {
+      throw new Error('Can only chat with connected users');
+    }
+
+    // Find existing chat (in either direction)
+    let chat = await prisma.chat.findFirst({
+      where: {
+        OR: [
+          { user1Id, user2Id },
+          { user1Id: user2Id, user2Id: user1Id },
+        ],
+      },
+    });
+
+    // Create chat if doesn't exist
+    if (!chat) {
+      chat = await prisma.chat.create({
+        data: {
+          user1Id,
+          user2Id,
+        },
+      });
+    }
+
+    return chat.id;
+  }
+
+  /**
+   * Get all chats for a user
+   * Returns array of chat IDs sorted by lastMessageAt (most recent first)
+   */
+  async getChatsByUserId(userId: string): Promise<string[]> {
+    const chats = await prisma.chat.findMany({
+      where: {
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+      },
+      orderBy: { lastMessageAt: 'desc' },
+      select: { id: true },
+    });
+
+    return chats.map((c) => c.id);
+  }
+
+  /**
+   * Send a message in a chat
+   * Updates lastMessageAt timestamp
+   */
+  async sendMessage(chatId: string, senderId: string, content: string): Promise<{ id: string; createdAt: Date }> {
+    // Verify sender is part of the chat
+    const chat = await prisma.chat.findUnique({
+      where: { id: chatId },
+    });
+
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    if (chat.user1Id !== senderId && chat.user2Id !== senderId) {
+      throw new Error('You are not a participant of this chat');
+    }
+
+    // Create message
+    const message = await prisma.message.create({
+      data: {
+        chatId,
+        senderId,
+        content,
+      },
+    });
+
+    // Update chat's lastMessageAt
+    await prisma.chat.update({
+      where: { id: chatId },
+      data: { lastMessageAt: new Date() },
+    });
+
+    return {
+      id: message.id,
+      createdAt: message.createdAt,
+    };
+  }
+
+  /**
+   * Get messages from a chat with pagination
+   * Returns messages sorted by createdAt (oldest first)
+   */
+  async getMessages(
+    chatId: string,
+    userId: string,
+    page: number = 1,
+    limit: number = 20
+  ): Promise<{ id: string; senderId: string; content: string; isRead: boolean; createdAt: Date }[]> {
+    // Verify user is part of the chat
+    const chat = await prisma.chat.findUnique({
+      where: { id: chatId },
+    });
+
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    if (chat.user1Id !== userId && chat.user2Id !== userId) {
+      throw new Error('You are not a participant of this chat');
+    }
+
+    // Get messages with pagination
+    const skip = (page - 1) * limit;
+    const messages = await prisma.message.findMany({
+      where: { chatId },
+      orderBy: { createdAt: 'asc' },
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        senderId: true,
+        content: true,
+        isRead: true,
+        createdAt: true,
+      },
+    });
+
+    return messages;
+  }
+
+  /**
+   * Mark all messages in a chat as read for the current user
+   * Marks as read all messages where user is NOT the sender
+   */
+  async markAsRead(chatId: string, userId: string): Promise<number> {
+    // Verify user is part of the chat
+    const chat = await prisma.chat.findUnique({
+      where: { id: chatId },
+    });
+
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    if (chat.user1Id !== userId && chat.user2Id !== userId) {
+      throw new Error('You are not a participant of this chat');
+    }
+
+    // Mark messages as read (where user is NOT the sender)
+    const result = await prisma.message.updateMany({
+      where: {
+        chatId,
+        senderId: { not: userId },
+        isRead: false,
+      },
+      data: { isRead: true },
+    });
+
+    return result.count;
+  }
+
+  /**
+   * Check if user has unread messages in a chat
+   */
+  async hasUnreadMessages(chatId: string, userId: string): Promise<boolean> {
+    const unreadCount = await prisma.message.count({
+      where: {
+        chatId,
+        senderId: { not: userId },
+        isRead: false,
+      },
+    });
+
+    return unreadCount > 0;
+  }
+
+  /**
+   * Get the other participant's ID in a chat
+   */
+  async getOtherParticipant(chatId: string, userId: string): Promise<string> {
+    const chat = await prisma.chat.findUnique({
+      where: { id: chatId },
+    });
+
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    if (chat.user1Id !== userId && chat.user2Id !== userId) {
+      throw new Error('You are not a participant of this chat');
+    }
+
+    return chat.user1Id === userId ? chat.user2Id : chat.user1Id;
+  }
+
+  /**
+   * Get chat details (participants and last message time)
+   */
+  async getChatDetails(chatId: string, userId: string): Promise<{
+    id: string;
+    participants: Array<{
+      id: string;
+      email: string;
+      profile: {
+        username: string | null;
+        firstName: string | null;
+        lastName: string | null;
+        profilePicture: string | null;
+      } | null;
+    }>;
+    lastMessage: {
+      id: string;
+      senderId: string;
+      content: string;
+      readAt: Date | null;
+      createdAt: Date;
+    } | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }> {
+    const chat = await prisma.chat.findUnique({
+      where: { id: chatId },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                firstName: true,
+                lastName: true,
+                profilePicture: true,
+              },
+            },
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                firstName: true,
+                lastName: true,
+                profilePicture: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    if (chat.user1Id !== userId && chat.user2Id !== userId) {
+      throw new Error('You are not a participant of this chat');
+    }
+
+    // Get last message
+    const lastMessage = await prisma.message.findFirst({
+      where: { chatId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        senderId: true,
+        content: true,
+        isRead: true,
+        createdAt: true,
+      },
+    });
+
+    return {
+      id: chat.id,
+      participants: [chat.user1, chat.user2],
+      lastMessage: lastMessage ? {
+        ...lastMessage,
+        readAt: lastMessage.isRead ? lastMessage.createdAt : null, // Convert isRead to readAt
+      } : null,
+      createdAt: chat.createdAt,
+      updatedAt: chat.updatedAt,
+    };
+  }
+}
+
+export default new ChatService();
