@@ -205,7 +205,6 @@ export class ChatService {
     id: string;
     participants: Array<{
       id: string;
-      email: string;
       profile: {
         username: string | null;
         firstName: string | null;
@@ -229,7 +228,6 @@ export class ChatService {
         user1: {
           select: {
             id: true,
-            email: true,
             profile: {
               select: {
                 username: true,
@@ -243,7 +241,6 @@ export class ChatService {
         user2: {
           select: {
             id: true,
-            email: true,
             profile: {
               select: {
                 username: true,

@@ -92,6 +92,8 @@ export class UserService {
       profilePicture: user.profile.profilePicture
         ? getFileUrl(user.profile.profilePicture)
         : undefined,
+      // Only include email for the user's own profile
+      ...(requesterId === userId && { email: user.email }),
     };
 
     console.log('🔍 Backend userService.getProfile - Returning:', result);

@@ -14,7 +14,8 @@ import {
   FaPlane,
   FaComments,
   FaMusic,
-  FaUserTie
+  FaUserTie,
+  FaEnvelope
 } from 'react-icons/fa';
 import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
@@ -157,6 +158,13 @@ export function ProfilePage() {
                 <p className="text-md text-gray-500 mt-2 flex items-center justify-center">
                   <FaMapMarkerAlt className="mr-2" />
                   {user.location.name}, {user.location.country}
+                </p>
+              )}
+              {/* Email - only show for own profile */}
+              {isOwnProfile && user.email && (
+                <p className="text-md text-gray-500 mt-2 flex items-center justify-center">
+                  <FaEnvelope className="mr-2" />
+                  {user.email}
                 </p>
               )}
             </div>
