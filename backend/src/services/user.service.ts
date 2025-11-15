@@ -143,6 +143,12 @@ export class UserService {
       musicGenres: bio.musicGenres,
       foodPreferences: bio.foodPreferences,
       travelStyle: bio.travelStyle,
+      lookingForInterests: bio.lookingForInterests,
+      lookingForHobbies: bio.lookingForHobbies,
+      lookingForMusicGenres: bio.lookingForMusicGenres,
+      lookingForFoodPreferences: bio.lookingForFoodPreferences,
+      lookingForTravelStyle: bio.lookingForTravelStyle,
+      maxDistance: bio.maxDistance,
       isCompleted: bio.isCompleted,
     };
 
