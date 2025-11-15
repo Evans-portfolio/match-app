@@ -97,11 +97,14 @@ export function ConnectionsPage() {
 
           {/* User Info */}
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <Link 
+              to={`/users/${user.id}`}
+              className="text-lg font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+            >
               {user.profile?.firstName && user.profile?.lastName
                 ? `${user.profile.firstName} ${user.profile.lastName}`
                 : user.profile?.username || 'Anonymous'}
-            </h3>
+            </Link>
             {user.location && (
               <p className="text-sm text-gray-600 flex items-center mt-1">
                 <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

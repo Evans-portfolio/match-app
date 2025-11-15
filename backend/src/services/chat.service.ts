@@ -1,5 +1,6 @@
 import prisma from '../config/db';
 import connectionService from './connection.service';
+import { getFileUrl } from '../utils/file.utils';
 
 export class ChatService {
   /**
@@ -277,7 +278,26 @@ export class ChatService {
 
     return {
       id: chat.id,
-      participants: [chat.user1, chat.user2],
+      participants: [
+        {
+          ...chat.user1,
+          profile: chat.user1.profile ? {
+            ...chat.user1.profile,
+            profilePicture: chat.user1.profile.profilePicture 
+              ? getFileUrl(chat.user1.profile.profilePicture)
+              : null,
+          } : null,
+        },
+        {
+          ...chat.user2,
+          profile: chat.user2.profile ? {
+            ...chat.user2.profile,
+            profilePicture: chat.user2.profile.profilePicture 
+              ? getFileUrl(chat.user2.profile.profilePicture)
+              : null,
+          } : null,
+        },
+      ],
       lastMessage: lastMessage ? {
         ...lastMessage,
         readAt: lastMessage.isRead ? lastMessage.createdAt : null, // Convert isRead to readAt

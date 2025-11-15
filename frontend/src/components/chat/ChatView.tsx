@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { FormEvent } from 'react';
 import type { Message, User } from '../../types';
 import { useOnlineStatus } from '../../hooks';
@@ -139,11 +140,14 @@ export function ChatView({
             </div>
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">
+            <Link 
+              to={`/users/${otherUser.id}`}
+              className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+            >
               {otherUser.profile?.firstName && otherUser.profile?.lastName
                 ? `${otherUser.profile.firstName} ${otherUser.profile.lastName}`
                 : otherUser.profile?.username || 'Anonymous'}
-            </h3>
+            </Link>
             {isTyping ? (
               <p className="text-sm text-gray-500">typing...</p>
             ) : (

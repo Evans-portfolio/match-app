@@ -5,6 +5,8 @@ import recommendationRoutes from './recommendation.routes';
 import connectionRoutes from './connection.routes';
 import chatRoutes from './chat.routes';
 import prisma from '../config/db';
+import socketService from '../services/socket.service';
+import { authenticateToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
@@ -43,6 +45,17 @@ router.get('/locations', async (_req, res) => {
     res.json(locations);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch locations' });
+  }
+});
+
+// Online status endpoint
+router.get('/users/:userId/online', authenticateToken, (req, res) => {
+  try {
+    const { userId } = req.params;
+    const isOnline = socketService.isUserOnline(userId);
+    res.json({ isOnline });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to check online status' });
   }
 });
 

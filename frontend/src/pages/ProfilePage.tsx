@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { userService } from '../services/user.service';
 import type { MyProfile } from '../types';
 import { 
@@ -14,40 +14,16 @@ import {
   FaPlane,
   FaComments,
   FaMusic,
-  FaUserTie,
   FaEnvelope
 } from 'react-icons/fa';
 import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 export function ProfilePage() {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const userId = searchParams.get('userId');
-  const isOwnProfile = !userId;
 
   const { data: user, isLoading, error } = useQuery<MyProfile>({
-    queryKey: userId ? ['user', userId] : ['profile'],
-    queryFn: async () => {
-      if (userId) {
-        const [userData, profile, bio] = await Promise.all([
-          userService.getUser(userId),
-          userService.getUserProfile(userId),
-          userService.getUserBio(userId),
-        ]);
-        return {
-          id: userData.id,
-          email: userData.email,
-          firstName: profile.firstName,
-          lastName: profile.lastName,
-          username: profile.username,
-          aboutMe: profile.aboutMe,
-          profilePicture: profile.profilePicture || undefined,
-          location: userData.location || null,
-          bio,
-        };
-      }
-      return await userService.getMyProfile();
-    },
+    queryKey: ['profile'],
+    queryFn: () => userService.getMyProfile(),
   });
 
   if (isLoading) {
@@ -160,8 +136,8 @@ export function ProfilePage() {
                   {user.location.name}, {user.location.country}
                 </p>
               )}
-              {/* Email - only show for own profile */}
-              {isOwnProfile && user.email && (
+              {/* Email - always show for own profile */}
+              {user.email && (
                 <p className="text-md text-gray-500 mt-2 flex items-center justify-center">
                   <FaEnvelope className="mr-2" />
                   {user.email}
@@ -169,9 +145,8 @@ export function ProfilePage() {
               )}
             </div>
 
-            {/* Edit Button for own profile */}
-            {isOwnProfile && (
-              <div className="flex justify-center gap-4 mb-8">
+            {/* Edit Buttons */}
+            <div className="flex justify-center gap-4 mb-8">
                 <Link
                   to="/profile/edit"
                   className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
@@ -186,11 +161,10 @@ export function ProfilePage() {
                   <FaBullseye />
                   <span>Edit Interests</span>
                 </Link>
-              </div>
-            )}
+            </div>
 
             {/* Profile Completion Alert */}
-            {isOwnProfile && !profileComplete && (
+            {!profileComplete && (
               <div className="mb-8 bg-gradient-to-r from-yellow-50 to-amber-50 border-4 border-yellow-300 rounded-2xl p-6">
                 <div className="flex items-start">
                   <FaExclamationTriangle className="text-yellow-600 text-4xl mr-4" />
@@ -319,13 +293,7 @@ export function ProfilePage() {
               </div>
             )}
 
-            {/* Empty State */}
-            {(!user.bio || !profileComplete) && !isOwnProfile && (
-              <div className="text-center py-12">
-                <FaUserTie className="text-gray-400 text-6xl mx-auto mb-4" />
-                <p className="text-xl text-gray-600">This user hasn't completed their profile yet</p>
-              </div>
-            )}
+
           </div>
         </div>
       </main>

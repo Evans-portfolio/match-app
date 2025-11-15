@@ -11,7 +11,7 @@ interface AuthenticatedSocket extends Socket {
 
 class SocketService {
   private io: SocketIOServer | null = null;
-  private userSockets: Map<string, string> = new Map(); // userId -> socketId
+  private userSockets: Map<string, Set<string>> = new Map(); // userId -> Set<socketId>
 
   /**
    * Initialize Socket.IO server
@@ -52,8 +52,11 @@ class SocketService {
       const userId = socket.userId!;
       console.log(`✅ User connected: ${userId} (socket: ${socket.id})`);
 
-      // Store user's socket ID
-      this.userSockets.set(userId, socket.id);
+      // Store user's socket ID in a Set to support multiple sessions
+      if (!this.userSockets.has(userId)) {
+        this.userSockets.set(userId, new Set());
+      }
+      this.userSockets.get(userId)!.add(socket.id);
 
       // Emit online status to user's connections
       this.broadcastOnlineStatus(userId, true);
@@ -160,11 +163,17 @@ class SocketService {
       socket.on('disconnect', () => {
         console.log(`❌ User disconnected: ${userId} (socket: ${socket.id})`);
 
-        // Remove from user sockets map
-        this.userSockets.delete(userId);
-
-        // Broadcast offline status
-        this.broadcastOnlineStatus(userId, false);
+        // Remove this socket from user's sessions
+        const sockets = this.userSockets.get(userId);
+        if (sockets) {
+          sockets.delete(socket.id);
+          
+          // If no more active sessions, remove user and broadcast offline
+          if (sockets.size === 0) {
+            this.userSockets.delete(userId);
+            this.broadcastOnlineStatus(userId, false);
+          }
+        }
       });
     });
 
@@ -191,7 +200,8 @@ class SocketService {
    * Check if user is online
    */
   isUserOnline(userId: string): boolean {
-    return this.userSockets.has(userId);
+    const sockets = this.userSockets.get(userId);
+    return sockets ? sockets.size > 0 : false;
   }
 
   /**

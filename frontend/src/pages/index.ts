@@ -9,3 +9,4 @@ export { ConnectionsPage } from './ConnectionsPage';
 export { ChatPage } from './ChatPage';
 export { ForgotPasswordPage } from './ForgotPasswordPage';
 export { ResetPasswordPage } from './ResetPasswordPage';
+export { UserProfilePage } from './UserProfilePage';

@@ -13,7 +13,8 @@ import {
   ConnectionsPage,
   ChatPage,
   ForgotPasswordPage,
-  ResetPasswordPage
+  ResetPasswordPage,
+  UserProfilePage
 } from './pages';
 
 const queryClient = new QueryClient({
@@ -88,6 +89,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ChatPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/users/:userId"
+              element={
+                <ProtectedRoute>
+                  <UserProfilePage />
                 </ProtectedRoute>
               }
             />
