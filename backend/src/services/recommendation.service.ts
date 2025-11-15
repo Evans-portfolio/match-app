@@ -5,10 +5,12 @@ import { isWithinDistance } from '../utils/distance.utils';
 export class RecommendationService {
   /**
    * Get recommendations for a user
-   * Returns up to `limit` user IDs sorted by match score
+   * Returns array of user IDs that match the criteria (maximum 10)
    * Filters by location (Requirement #14) or proximity (Requirement #50)
    */
-  async getRecommendations(userId: string, limit: number = 10): Promise<string[]> {
+  async getRecommendations(userId: string): Promise<string[]> {
+    const limit = 10; // Per requirement #15: max 10 recommendations at a time
+    
     // Check if user's profile is completed
     const user = await prisma.user.findUnique({
       where: { id: userId },

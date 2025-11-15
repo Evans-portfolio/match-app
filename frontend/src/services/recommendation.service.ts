@@ -9,10 +9,8 @@ export interface Recommendation {
 
 export const recommendationService = {
   // Get recommendation IDs from backend (returns array of IDs per task.md #33)
-  async getRecommendations(limit: number = 10): Promise<string[]> {
-    const response = await api.get<string[]>('/recommendations', {
-      params: { limit },
-    });
+  async getRecommendations(): Promise<string[]> {
+    const response = await api.get<string[]>('/recommendations');
     return response.data;
   },
 

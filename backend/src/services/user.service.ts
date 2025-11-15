@@ -425,7 +425,7 @@ export class UserService {
     // Get actual recommendations and check if target is in the list
     try {
       const recommendationService = (await import('./recommendation.service')).default;
-      const recommendations = await recommendationService.getRecommendations(requesterId, 50);
+      const recommendations = await recommendationService.getRecommendations(requesterId);
       
       if (recommendations.includes(targetUserId)) {
         return true;

@@ -18,13 +18,12 @@ interface RecommendationWithUser {
 export function RecommendationsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [limit] = useState(10); // Per requirement #15: max 10 recommendations
   const [recommendations, setRecommendations] = useState<RecommendationWithUser[]>([]);
 
-  // Fetch recommendation IDs
+  // Fetch recommendation IDs (always returns max 10)
   const { data, isLoading, error } = useQuery({
-    queryKey: ['recommendations', limit],
-    queryFn: () => recommendationService.getRecommendations(limit),
+    queryKey: ['recommendations'],
+    queryFn: () => recommendationService.getRecommendations(),
   });
 
   // Fetch user data for each recommendation ID

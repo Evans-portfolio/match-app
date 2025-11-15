@@ -4,21 +4,16 @@ import recommendationService from '../services/recommendation.service';
 export class RecommendationController {
   /**
    * GET /api/recommendations
-   * Get list of recommended user IDs
+   * Get list of recommended user IDs (maximum 10)
    */
   async getRecommendations(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const userId = req.userId!;
-      const limit = parseInt(req.query.limit as string) || 10;
 
-      if (limit < 1 || limit > 50) {
-        res.status(400).json({ error: 'Limit must be between 1 and 50' });
-        return;
-      }
+      const recommendationIds = await recommendationService.getRecommendations(userId);
 
-      const recommendationIds = await recommendationService.getRecommendations(userId, limit);
-
-      // Per task.md requirement: "returns a maximum of 10 recommendations, containing only the id and nothing else"
+      // Per requirement #15: "The user can see a list of no more than 10 recommendations at a time"
+      // Always returns maximum 10 recommendations, containing only the id
       res.status(200).json(recommendationIds);
     } catch (error) {
       if (error instanceof Error && error.message.includes('Profile must be completed')) {
