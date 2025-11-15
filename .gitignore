@@ -36,3 +36,7 @@ public/uploads/
 *.swo
 *~
 .DS_Store
+
+#Test
+logs.md
+task.md

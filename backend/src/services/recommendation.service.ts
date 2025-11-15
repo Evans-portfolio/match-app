@@ -1,5 +1,5 @@
 import prisma from '../config/db';
-import { calculateMutualScore, sortByScore } from '../utils/scoring.utils';
+import { calculateMutualScore, sortByScore, isWeakMatch } from '../utils/scoring.utils';
 import { isWithinDistance } from '../utils/distance.utils';
 
 export class RecommendationService {
@@ -125,8 +125,11 @@ export class RecommendationService {
       score: calculateMutualScore(user.bio!, candidate.bio!),
     }));
 
+    // Filter out weak matches (score < 30%)
+    const qualityMatches = scored.filter((item) => !isWeakMatch(item.score));
+
     // Sort by score (descending) and return top `limit` IDs
-    const sorted = sortByScore(scored);
+    const sorted = sortByScore(qualityMatches);
     return sorted.slice(0, limit).map((item) => item.id);
   }
 

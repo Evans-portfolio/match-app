@@ -316,6 +316,195 @@ export function EditBioPage() {
               />
             </div>
 
+            {/* Divider */}
+            <div className="border-t-2 border-gray-200 pt-6 mt-8">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                What I'm Looking For 🔍
+              </h2>
+              <p className="text-sm text-gray-600 mb-6">
+                Specify what characteristics you're seeking in connections. These preferences will boost your match scores.
+              </p>
+            </div>
+
+            {/* Looking For Interests */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Looking For: Interests
+              </label>
+              <div className="flex space-x-2 mb-2">
+                <input
+                  type="text"
+                  value={newTag.lookingForInterests}
+                  onChange={(e) => setNewTag({ ...newTag, lookingForInterests: e.target.value })}
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag('lookingForInterests'))}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="What interests are you looking for?"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTag('lookingForInterests')}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.lookingForInterests.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-blue-50 border border-blue-200 text-blue-700 rounded-full text-sm flex items-center"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => removeTag('lookingForInterests', tag)}
+                      className="ml-2 text-blue-900 hover:text-blue-700"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Looking For Hobbies */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Looking For: Hobbies
+              </label>
+              <div className="flex space-x-2 mb-2">
+                <input
+                  type="text"
+                  value={newTag.lookingForHobbies}
+                  onChange={(e) => setNewTag({ ...newTag, lookingForHobbies: e.target.value })}
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag('lookingForHobbies'))}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="What hobbies are you looking for?"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTag('lookingForHobbies')}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700"
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.lookingForHobbies.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-purple-50 border border-purple-200 text-purple-700 rounded-full text-sm flex items-center"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => removeTag('lookingForHobbies', tag)}
+                      className="ml-2 text-purple-900 hover:text-purple-700"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Looking For Music Genres */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Looking For: Music Genres
+              </label>
+              <div className="flex space-x-2 mb-2">
+                <input
+                  type="text"
+                  value={newTag.lookingForMusicGenres}
+                  onChange={(e) => setNewTag({ ...newTag, lookingForMusicGenres: e.target.value })}
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag('lookingForMusicGenres'))}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="What music genres are you looking for?"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTag('lookingForMusicGenres')}
+                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.lookingForMusicGenres.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-green-50 border border-green-200 text-green-700 rounded-full text-sm flex items-center"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => removeTag('lookingForMusicGenres', tag)}
+                      className="ml-2 text-green-900 hover:text-green-700"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Looking For Food Preferences */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Looking For: Food Preferences
+              </label>
+              <div className="flex space-x-2 mb-2">
+                <input
+                  type="text"
+                  value={newTag.lookingForFoodPreferences}
+                  onChange={(e) => setNewTag({ ...newTag, lookingForFoodPreferences: e.target.value })}
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag('lookingForFoodPreferences'))}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="What food preferences are you looking for?"
+                />
+                <button
+                  type="button"
+                  onClick={() => addTag('lookingForFoodPreferences')}
+                  className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700"
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.lookingForFoodPreferences.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-yellow-50 border border-yellow-200 text-yellow-700 rounded-full text-sm flex items-center"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => removeTag('lookingForFoodPreferences', tag)}
+                      className="ml-2 text-yellow-900 hover:text-yellow-700"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Looking For Travel Style */}
+            <div>
+              <label htmlFor="lookingForTravelStyle" className="block text-sm font-medium text-gray-700 mb-2">
+                Looking For: Travel Style
+              </label>
+              <input
+                type="text"
+                id="lookingForTravelStyle"
+                value={formData.lookingForTravelStyle}
+                onChange={(e) => setFormData({ ...formData, lookingForTravelStyle: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g., adventurous, relaxed, cultural"
+              />
+            </div>
+
             {/* Max Distance - Proximity Filter (Requirement #50) */}
             <div>
               <label htmlFor="maxDistance" className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
