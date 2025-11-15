@@ -36,7 +36,3 @@ public/uploads/
 *.swo
 *~
 .DS_Store
-
-# Testing
-coverage/
-

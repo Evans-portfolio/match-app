@@ -63,7 +63,7 @@ export const apiLimiter = rateLimit({
     // Always skip OPTIONS (CORS preflight)
     if (req.method === 'OPTIONS') return true;
     // Skip if rate limiting is disabled
-    return !config.rateLimit.enabled;
+    return !config.features.rateLimiting;
   },
 });
 
