@@ -98,7 +98,7 @@ export function RecommendationsPage() {
   };
 
   const handleViewProfile = (userId: string) => {
-    navigate(`/profile?userId=${userId}`);
+    navigate(`/users/${userId}`);
   };
 
   const handleSendRequest = async (userId: string) => {
