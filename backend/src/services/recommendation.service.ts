@@ -26,6 +26,11 @@ export class RecommendationService {
       throw new Error('Profile must be completed to view recommendations');
     }
 
+    // Check if user has a location set (required for location-based matching)
+    if (!user.profile?.locationId) {
+      throw new Error('Location must be set to receive recommendations. Please update your profile with a location.');
+    }
+
     // Get all dismissed recommendation IDs for this user
     const dismissed = await prisma.dismissedRecommendation.findMany({
       where: { userId },
@@ -58,7 +63,11 @@ export class RecommendationService {
                         user.profile?.location?.latitude !== null &&
                         user.profile?.location?.longitude !== null;
 
-    let candidates;
+    let candidates: Array<{
+      id: string;
+      bio: any;
+      profile: any;
+    }>;
 
     if (useProximity) {
       // Proximity-based filtering (Requirement #50)
@@ -100,25 +109,27 @@ export class RecommendationService {
         );
       });
     } else {
-      // City-based filtering (Requirement #14) - only if user has location
-      // If no location is set, show all users (for initial setup)
-      const locationFilter = user.profile?.locationId 
-        ? { profile: { locationId: user.profile.locationId } }
-        : {}; // No location filter - return all candidates
-
-      candidates = await prisma.user.findMany({
-        where: {
-          id: { notIn: excludedIds },
-          bio: { isCompleted: true },
-          ...locationFilter,
-        },
-        include: { 
-          bio: true,
-          profile: {
-            include: { location: true }
-          }
-        },
-      });
+      // City-based filtering (Requirement #14) - strict location enforcement
+      // Users must have a location set to receive recommendations
+      if (!user.profile?.locationId) {
+        // No location set - return empty array to encourage location setup
+        candidates = [];
+      } else {
+        // Filter by same city/location
+        candidates = await prisma.user.findMany({
+          where: {
+            id: { notIn: excludedIds },
+            bio: { isCompleted: true },
+            profile: { locationId: user.profile.locationId },
+          },
+          include: { 
+            bio: true,
+            profile: {
+              include: { location: true }
+            }
+          },
+        });
+      }
     }
 
     // Calculate MUTUAL match scores (bidirectional matching for better quality)
@@ -210,16 +221,17 @@ export class RecommendationService {
 
     const excludedIds = [userId, ...dismissedIds, ...connectedIds];
 
-    // Build location filter
-    const locationFilter = user.profile?.locationId 
-      ? { profile: { locationId: user.profile.locationId } }
-      : {};
+    // Build location filter - require location to be set for recommendations
+    if (!user.profile?.locationId) {
+      // No location set - return 0 to encourage location setup
+      return 0;
+    }
 
     const count = await prisma.user.count({
       where: {
         id: { notIn: excludedIds },
         bio: { isCompleted: true },
-        ...locationFilter,
+        profile: { locationId: user.profile.locationId },
       },
     });
 

@@ -16,7 +16,9 @@ export class RecommendationController {
       // Always returns maximum 10 recommendations, containing only the id
       res.status(200).json(recommendationIds);
     } catch (error) {
-      if (error instanceof Error && error.message.includes('Profile must be completed')) {
+      if (error instanceof Error && 
+          (error.message.includes('Profile must be completed') || 
+           error.message.includes('Location must be set'))) {
         res.status(403).json({ error: error.message });
         return;
       }

@@ -6,7 +6,7 @@ import { connectionService } from '../services/connection.service';
 import { userService } from '../services/user.service';
 import { UserCard } from '../components/common/UserCard';
 import type { User } from '../types';
-import { FaEdit, FaSearch } from 'react-icons/fa';
+import { FaEdit, FaSearch, FaMapMarkerAlt } from 'react-icons/fa';
 import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 interface RecommendationWithUser {
@@ -19,6 +19,12 @@ export function RecommendationsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [recommendations, setRecommendations] = useState<RecommendationWithUser[]>([]);
+
+  // Fetch current user's profile to check location status
+  const { data: myProfile } = useQuery({
+    queryKey: ['myProfile'],
+    queryFn: () => userService.getMyProfile(),
+  });
 
   // Fetch recommendation IDs (always returns max 10)
   const { data, isLoading, error } = useQuery({
@@ -141,10 +147,13 @@ export function RecommendationsPage() {
   }
 
   if (error) {
-    // Check if it's a "profile not completed" error (403)
+    // Check if it's a "profile not completed" or "location not set" error (403)
     const isProfileIncomplete = error instanceof Error && 
       (error.message.includes('Profile must be completed') || 
        error.message.includes('403'));
+    
+    const isLocationMissing = error instanceof Error && 
+      error.message.includes('Location must be set');
 
     return (
       <div className="min-h-screen bg-gray-100">
@@ -170,7 +179,23 @@ export function RecommendationsPage() {
         </nav>
         <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-            {isProfileIncomplete ? (
+            {isLocationMissing ? (
+              <>
+                <FaMapMarkerAlt className="text-blue-600 text-6xl mx-auto mb-4" />
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                  Location Required
+                </h2>
+                <p className="text-gray-600 mb-6">
+                  You need to set your location to receive recommendations from users in your area.
+                </p>
+                <Link
+                  to="/edit-profile"
+                  className="block w-full px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
+                >
+                  Set Your Location
+                </Link>
+              </>
+            ) : isProfileIncomplete ? (
               <>
                 <FaEdit className="text-blue-600 text-6xl mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
@@ -252,6 +277,7 @@ export function RecommendationsPage() {
           </h1>
           <p className="text-gray-600">
             {data?.length || 0} matches found based on your interests and location
+            {myProfile?.location ? ` in ${myProfile.location.name}` : ''}
           </p>
         </div>
 
@@ -289,19 +315,41 @@ export function RecommendationsPage() {
           </div>
         ) : !isLoading ? (
           <div className="text-center py-12">
-            <FaSearch className="text-gray-400 text-6xl mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-              No recommendations yet
-            </h2>
-            <p className="text-gray-600 mb-6">
-              Complete your profile to get personalized recommendations
-            </p>
-            <Link
-              to="/profile/edit-bio"
-              className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Complete Your Bio
-            </Link>
+            {!myProfile?.location ? (
+              // No location set
+              <>
+                <FaMapMarkerAlt className="text-gray-400 text-6xl mx-auto mb-4" />
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                  Location Required
+                </h2>
+                <p className="text-gray-600 mb-6">
+                  Set your location to see recommendations from users in your area.
+                </p>
+                <Link
+                  to="/edit-profile"
+                  className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Set Your Location
+                </Link>
+              </>
+            ) : (
+              // Location is set but no recommendations
+              <>
+                <FaSearch className="text-gray-400 text-6xl mx-auto mb-4" />
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                  No recommendations yet
+                </h2>
+                <p className="text-gray-600 mb-6">
+                  Complete your bio to get personalized recommendations from users in {myProfile.location.name}.
+                </p>
+                <Link
+                  to="/edit-bio"
+                  className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Complete Your Bio
+                </Link>
+              </>
+            )}
           </div>
         ) : null}
       </main>
