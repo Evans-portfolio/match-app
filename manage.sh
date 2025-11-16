@@ -260,6 +260,16 @@ install_dependencies() {
 # Database Functions
 # ============================================
 
+wait_for_postgres() {
+    for i in {1..30}; do
+        if docker exec matchme_postgres pg_isready -U matchme > /dev/null 2>&1; then
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
 start_database() {
     print_step "Starting PostgreSQL..."
     
