@@ -16,7 +16,7 @@ import {
   UserGroupIcon as UserGroupIconSolid,
   ChatBubbleLeftRightIcon as ChatIconSolid,
   UserCircleIcon as UserCircleIconSolid
-} from '@heroicons/react/24/solid';
+} from '@heroicons/react/20/solid';
 
 export default function Navigation() {
   const location = useLocation();

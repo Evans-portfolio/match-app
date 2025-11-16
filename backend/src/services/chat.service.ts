@@ -71,6 +71,13 @@ export class ChatService {
       throw new Error('You are not a participant of this chat');
     }
 
+    // Verify users are still connected
+    const otherUserId = chat.user1Id === senderId ? chat.user2Id : chat.user1Id;
+    const areConnected = await connectionService.areConnected(senderId, otherUserId);
+    if (!areConnected) {
+      throw new Error('Chat is only possible between connected users');
+    }
+
     // Create message
     const message = await prisma.message.create({
       data: {
@@ -113,6 +120,13 @@ export class ChatService {
 
     if (chat.user1Id !== userId && chat.user2Id !== userId) {
       throw new Error('You are not a participant of this chat');
+    }
+
+    // Verify users are still connected
+    const otherUserId = chat.user1Id === userId ? chat.user2Id : chat.user1Id;
+    const areConnected = await connectionService.areConnected(userId, otherUserId);
+    if (!areConnected) {
+      throw new Error('Chat is only possible between connected users');
     }
 
     // Get messages with pagination

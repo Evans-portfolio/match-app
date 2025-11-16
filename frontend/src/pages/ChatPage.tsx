@@ -74,17 +74,6 @@ export function ChatPage() {
     },
   });
 
-  // Send message mutation
-  const sendMessageMutation = useMutation({
-    mutationFn: (content: string) =>
-      chatService.sendMessage({ chatId: selectedChatId!, content }),
-    onSuccess: (message) => {
-      setMessages((prev) => [...prev, message]);
-      queryClient.invalidateQueries({ queryKey: ['chats'] });
-      queryClient.invalidateQueries({ queryKey: ['messages', selectedChatId] });
-    },
-  });
-
   // Mark as read mutation
   const markAsReadMutation = useMutation({
     mutationFn: (chatId: string) => chatService.markAsRead(chatId),
@@ -137,6 +126,9 @@ export function ChatPage() {
         if (data.senderId !== currentUserId) {
           markAsReadMutation.mutate(data.chatId);
         }
+      } else {
+        console.log('❌ [ChatPage] Chat IDs DO NOT match - message ignored');
+        console.log('❌ [ChatPage] data.chatId:', data.chatId, 'selectedChatId:', selectedChatId);
       }
       
       // Refresh chat list
@@ -169,7 +161,7 @@ export function ChatPage() {
 
   const handleSendMessage = (content: string) => {
     if (!selectedChatId) return;
-    sendMessageMutation.mutate(content);
+    socket.sendMessage(selectedChatId, content);
   };
 
   const handleStartTyping = () => {

@@ -465,7 +465,11 @@ stop_services() {
     fi
     
     # Fallback: kill all vite processes
-    pkill -f 'vite' 2>/dev/null || true
+    pkill -9 -f 'vite' 2>/dev/null || true
+    # Kill any remaining node processes on port 5173 (if lsof is available)
+    if command -v lsof &> /dev/null; then
+        lsof -ti:5173 2>/dev/null | xargs kill -9 2>/dev/null || true
+    fi
     
     # Stop Backend
     if [ -f "$TMP_DIR/backend.pid" ]; then
@@ -505,8 +509,14 @@ stop_services() {
     fi
     
     # Fallback: kill all nodemon and ts-node processes related to backend
-    pkill -f 'nodemon.*backend' 2>/dev/null || true
-    pkill -f 'ts-node.*backend/src/server' 2>/dev/null || true
+    # Kill nodemon processes
+    pkill -9 -f 'nodemon.*backend' 2>/dev/null || true
+    # Kill ts-node processes for backend server
+    pkill -9 -f 'ts-node.*server.ts' 2>/dev/null || true
+    # Kill any remaining node processes on port 3000 (if lsof is available)
+    if command -v lsof &> /dev/null; then
+        lsof -ti:3000 2>/dev/null | xargs kill -9 2>/dev/null || true
+    fi
     
     # Optionally stop PostgreSQL
     read -p "$(echo -e ${YELLOW}Stop PostgreSQL container? [y/N]:${NC} )" -n 1 -r

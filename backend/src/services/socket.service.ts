@@ -50,7 +50,6 @@ class SocketService {
     // Connection handler
     this.io.on('connection', (socket: AuthenticatedSocket) => {
       const userId = socket.userId!;
-      console.log(`✅ User connected: ${userId} (socket: ${socket.id})`);
 
       // Store user's socket ID in a Set to support multiple sessions
       if (!this.userSockets.has(userId)) {
@@ -73,10 +72,10 @@ class SocketService {
           // Verify user is participant of this chat
           await chatService.getChatDetails(chatId, userId);
           socket.join(`chat:${chatId}`);
-          console.log(`📨 User ${userId} joined chat ${chatId}`);
-
+          
           socket.emit('joined_chat', { chatId });
         } catch (error) {
+          console.error(`❌ Failed to join chat ${chatId}:`, error);
           socket.emit('error', { message: 'Failed to join chat' });
         }
       });
@@ -161,16 +160,18 @@ class SocketService {
        * User disconnects
        */
       socket.on('disconnect', () => {
-        console.log(`❌ User disconnected: ${userId} (socket: ${socket.id})`);
+        console.log(`🔌 [Backend] User disconnecting: userId=${userId}, socketId=${socket.id}`);
 
         // Remove this socket from user's sessions
         const sockets = this.userSockets.get(userId);
         if (sockets) {
           sockets.delete(socket.id);
+          console.log(`👥 [Backend] User ${userId} now has ${sockets.size} active socket(s)`);
           
           // If no more active sessions, remove user and broadcast offline
           if (sockets.size === 0) {
             this.userSockets.delete(userId);
+            console.log(`📴 [Backend] User ${userId} is now OFFLINE`);
             this.broadcastOnlineStatus(userId, false);
           }
         }
