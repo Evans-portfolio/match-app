@@ -44,6 +44,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     authService.logout();
     setIsAuthenticated(false);
     setUserId(null);
+    // Force page reload to clear all state and caches
+    window.location.href = '/login';
   };
 
   const value: AuthContextType = {
