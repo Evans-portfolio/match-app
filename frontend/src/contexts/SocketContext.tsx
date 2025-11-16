@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
+import { authService } from '../services/auth.service';
 
 interface SocketContextType {
   socket: Socket | null;
@@ -21,12 +22,25 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
   useEffect(() => {
     if (isAuthenticated && userId && !socketRef.current) {
-      // Create socket connection
-      const newSocket = io(import.meta.env.VITE_API_URL || 'http://localhost:3000', {
+      const token = authService.getToken();
+      
+      if (!token) {
+        console.error('Socket connection failed: No authentication token');
+        return;
+      }
+
+      // Socket.IO должен подключаться к корню сервера, а не к /api
+      const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3000';
+      
+      const newSocket = io(socketUrl, {
         auth: {
-          userId: userId,
+          token: token,
         },
         autoConnect: true,
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
       });
 
       newSocket.on('connect', () => {

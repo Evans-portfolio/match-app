@@ -5,15 +5,15 @@ import { SocketProvider } from './contexts/SocketContext';
 import { useAuth } from './hooks/useAuth';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Profile from './pages/Profile';
+import { ProfilePage } from './pages/ProfilePage';
 import EditProfile from './pages/EditProfile';
-import Recommendations from './pages/Recommendations';
-import Connections from './pages/Connections';
-import Chats from './pages/Chats';
-import ChatView from './pages/ChatView';
+import { EditBioPage } from './pages/EditBioPage';
+import { RecommendationsPage } from './pages/RecommendationsPage';
+import { ConnectionsPage } from './pages/ConnectionsPage';
+import { ChatPage } from './pages/ChatPage';
 import Navigation from './components/Navigation';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -99,7 +99,7 @@ function AppRoutes() {
         path="/forgot-password"
         element={
           <PublicRoute>
-            <ForgotPassword />
+            <ForgotPasswordPage />
           </PublicRoute>
         }
       />
@@ -107,7 +107,7 @@ function AppRoutes() {
         path="/reset-password"
         element={
           <PublicRoute>
-            <ResetPassword />
+            <ResetPasswordPage />
           </PublicRoute>
         }
       />
@@ -118,7 +118,7 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <Profile />
+              <ProfilePage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }
@@ -128,7 +128,7 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <Profile />
+              <ProfilePage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }
@@ -144,11 +144,31 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/profile/edit"
+        element={
+          <ProtectedRoute>
+            <AuthenticatedLayout>
+              <EditProfile />
+            </AuthenticatedLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile/edit-bio"
+        element={
+          <ProtectedRoute>
+            <AuthenticatedLayout>
+              <EditBioPage />
+            </AuthenticatedLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/recommendations"
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <Recommendations />
+              <RecommendationsPage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }
@@ -158,7 +178,7 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <Connections />
+              <ConnectionsPage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }
@@ -168,7 +188,7 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <Chats />
+              <ChatPage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }
@@ -178,7 +198,7 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AuthenticatedLayout>
-              <ChatView />
+              <ChatPage />
             </AuthenticatedLayout>
           </ProtectedRoute>
         }

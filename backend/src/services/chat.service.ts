@@ -40,6 +40,7 @@ export class ChatService {
   /**
    * Get all chats for a user
    * Returns array of chat IDs sorted by lastMessageAt (most recent first)
+   * Only returns chats where users are still connected
    */
   async getChatsByUserId(userId: string): Promise<string[]> {
     const chats = await prisma.chat.findMany({
@@ -47,10 +48,24 @@ export class ChatService {
         OR: [{ user1Id: userId }, { user2Id: userId }],
       },
       orderBy: { lastMessageAt: 'desc' },
-      select: { id: true },
+      select: { 
+        id: true,
+        user1Id: true,
+        user2Id: true,
+      },
     });
 
-    return chats.map((c) => c.id);
+    // Filter to only include chats where users are still connected
+    const connectedChats = [];
+    for (const chat of chats) {
+      const otherUserId = chat.user1Id === userId ? chat.user2Id : chat.user1Id;
+      const areConnected = await connectionService.areConnected(userId, otherUserId);
+      if (areConnected) {
+        connectedChats.push(chat.id);
+      }
+    }
+
+    return connectedChats;
   }
 
   /**
@@ -106,8 +121,8 @@ export class ChatService {
   async getMessages(
     chatId: string,
     userId: string,
-    page: number = 1,
-    limit: number = 20
+    limit: number,
+    before?: string
   ): Promise<{ id: string; senderId: string; content: string; isRead: boolean; createdAt: Date }[]> {
     // Verify user is part of the chat
     const chat = await prisma.chat.findUnique({
@@ -129,12 +144,25 @@ export class ChatService {
       throw new Error('Chat is only possible between connected users');
     }
 
-    // Get messages with pagination
-    const skip = (page - 1) * limit;
+    // Build where clause for cursor-based pagination
+    const whereClause: any = { chatId };
+    
+    // If "before" cursor provided, get messages older than that message
+    if (before) {
+      const cursorMessage = await prisma.message.findUnique({
+        where: { id: before },
+        select: { createdAt: true },
+      });
+      
+      if (cursorMessage) {
+        whereClause.createdAt = { lt: cursorMessage.createdAt };
+      }
+    }
+    
+    // Get messages (newest first, then reverse for chronological order)
     const messages = await prisma.message.findMany({
-      where: { chatId },
-      orderBy: { createdAt: 'asc' },
-      skip,
+      where: whereClause,
+      orderBy: { createdAt: 'desc' }, // Get newest first
       take: limit,
       select: {
         id: true,
@@ -145,7 +173,8 @@ export class ChatService {
       },
     });
 
-    return messages;
+    // Reverse to show in chronological order (oldest to newest)
+    return messages.reverse();
   }
 
   /**
@@ -275,6 +304,13 @@ export class ChatService {
 
     if (chat.user1Id !== userId && chat.user2Id !== userId) {
       throw new Error('You are not a participant of this chat');
+    }
+
+    // Verify users are still connected
+    const otherUserId = chat.user1Id === userId ? chat.user2Id : chat.user1Id;
+    const areConnected = await connectionService.areConnected(userId, otherUserId);
+    if (!areConnected) {
+      throw new Error('Chat is only possible between connected users');
     }
 
     // Get last message

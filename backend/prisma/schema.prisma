@@ -3,6 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  log      = []
 }
 
 datasource db {

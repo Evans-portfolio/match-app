@@ -16,9 +16,11 @@ interface ChatViewProps {
   onStopTyping: () => void;
   onLoadMore?: () => void;
   hasMore?: boolean;
+  isLoadingMore?: boolean;
 }
 
 export function ChatView({
+  chatId,
   messages,
   currentUserId,
   otherUser,
@@ -28,19 +30,45 @@ export function ChatView({
   onStopTyping,
   onLoadMore,
   hasMore = false,
+  isLoadingMore = false,
 }: ChatViewProps) {
   const [messageContent, setMessageContent] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<number | undefined>(undefined);
+  const lastMessageIdRef = useRef<string | null>(null);
+  const isInitialLoadRef = useRef<boolean>(true);
+  const currentChatIdRef = useRef<string>(chatId);
   const isOnline = useOnlineStatus(otherUser?.id);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Reset initial load flag when chat changes
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    if (currentChatIdRef.current !== chatId) {
+      isInitialLoadRef.current = true;
+      lastMessageIdRef.current = null;
+      currentChatIdRef.current = chatId;
+    }
+  }, [chatId]);
+
+  useEffect(() => {
+    const currentLastMessageId = messages.length > 0 ? messages[messages.length - 1].id : null;
+    const previousLastMessageId = lastMessageIdRef.current;
+
+    // Always scroll on initial load (when messages first appear)
+    if (isInitialLoadRef.current && messages.length > 0) {
+      scrollToBottom();
+      isInitialLoadRef.current = false;
+    }
+    // Then only scroll if last message changed (new message added at the end)
+    else if (currentLastMessageId && currentLastMessageId !== previousLastMessageId) {
+      scrollToBottom();
+    }
+
+    lastMessageIdRef.current = currentLastMessageId;
+  }, [messages, chatId]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -141,7 +169,7 @@ export function ChatView({
           </div>
           <div>
             <Link 
-              to={`/users/${otherUser.id}`}
+              to={`/profile/${otherUser.id}`}
               className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
             >
               {otherUser.profile?.firstName && otherUser.profile?.lastName
@@ -161,13 +189,17 @@ export function ChatView({
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
-        {hasMore && onLoadMore && (
-          <button
-            onClick={onLoadMore}
-            className="w-full text-center text-sm text-blue-600 hover:text-blue-700 py-2"
-          >
-            Load more messages
-          </button>
+        {/* Load more button at top */}
+        {hasMore && (
+          <div className="w-full text-center py-3">
+            <button
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium shadow-sm"
+            >
+              {isLoadingMore ? 'Loading...' : 'Load older messages'}
+            </button>
+          </div>
         )}
 
         {Object.entries(messageGroups).map(([date, msgs]) => (

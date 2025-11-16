@@ -125,6 +125,13 @@ export function useSocket() {
     };
   };
 
+  const onError = (callback: (data: { message: string }) => void) => {
+    socketRef.current?.on('error', callback);
+    return () => {
+      socketRef.current?.off('error', callback);
+    };
+  };
+
   return {
     isConnected,
     joinChat,
@@ -137,5 +144,6 @@ export function useSocket() {
     onUserTyping,
     onUserStoppedTyping,
     onUserStatusChanged,
+    onError,
   };
 }

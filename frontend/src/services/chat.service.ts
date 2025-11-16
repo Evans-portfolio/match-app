@@ -8,8 +8,9 @@ export interface SendMessageRequest {
 
 export interface MessagesResponse {
   messages: Message[];
-  total: number;
+  count: number;
   hasMore: boolean;
+  cursor: string | null; // ID of oldest message for pagination
 }
 
 export interface ChatsResponse {
@@ -45,10 +46,10 @@ export const chatService = {
     return response.data;
   },
 
-  // Get messages
-  async getMessages(chatId: string, page: number = 1, limit: number = 50): Promise<MessagesResponse> {
+  // Get messages (cursor-based pagination)
+  async getMessages(chatId: string, before?: string, limit: number = 10): Promise<MessagesResponse> {
     const response = await api.get<MessagesResponse>(`/chats/${chatId}/messages`, {
-      params: { page, limit },
+      params: { before, limit },
     });
     return response.data;
   },

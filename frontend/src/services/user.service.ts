@@ -4,14 +4,7 @@ import type { User, Profile, Bio, MyProfile } from '../types';
 export const userService = {
   // Get current user's profile
   async getMyProfile(): Promise<MyProfile> {
-    console.log('🔍 Frontend userService.getMyProfile - START');
     const response = await api.get<MyProfile>('/users/me/profile');
-    console.log('🔍 Frontend userService.getMyProfile - Response:', {
-      status: response.status,
-      data: response.data,
-      hasBio: !!response.data.bio,
-      bio: response.data.bio,
-    });
     return response.data;
   },
 
@@ -37,6 +30,25 @@ export const userService = {
   async getUserBio(userId: string): Promise<Bio> {
     const response = await api.get<Bio>(`/users/${userId}/bio`);
     return response.data;
+  },
+
+  // Get complete user profile with bio (for viewing other users)
+  async getUserProfileWithBio(userId: string): Promise<MyProfile> {
+    const [profile, bio] = await Promise.all([
+      this.getUserProfile(userId),
+      this.getUserBio(userId).catch(() => null), // Bio is optional
+    ]);
+
+    return {
+      id: profile.userId,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      username: profile.username,
+      aboutMe: profile.aboutMe,
+      profilePicture: profile.profilePicture,
+      location: profile.location,
+      bio: bio || undefined,
+    };
   },
 
   // Get locations

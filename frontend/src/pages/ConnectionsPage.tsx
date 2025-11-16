@@ -98,7 +98,7 @@ export function ConnectionsPage() {
           {/* User Info */}
           <div className="flex-1">
             <Link 
-              to={`/users/${user.id}`}
+              to={`/profile/${user.id}`}
               className="text-lg font-semibold text-blue-600 hover:text-blue-800 hover:underline"
             >
               {user.profile?.firstName && user.profile?.lastName
@@ -169,7 +169,7 @@ export function ConnectionsPage() {
             {type === 'connection' && (
               <div className="flex flex-col space-y-2">
                 <Link
-                  to={`/chat?userId=${user.id}`}
+                  to={`/chats?userId=${user.id}`}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm text-center"
                 >
                   Message
@@ -190,36 +190,13 @@ export function ConnectionsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Navigation */}
-      <nav className="bg-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <Link to="/" className="text-2xl font-bold text-blue-600">
-              Match-Me
-            </Link>
-            <div className="flex space-x-4">
-              <Link to="/profile" className="text-gray-600 hover:text-gray-900">
-                My Profile
-              </Link>
-              <Link to="/recommendations" className="text-gray-600 hover:text-gray-900">
-                Recommendations
-              </Link>
-              <Link to="/chat" className="text-gray-600 hover:text-gray-900">
-                Messages
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <h1 className="text-4xl font-bold text-gray-900 mb-8">Connections</h1>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-8">Connections</h1>
-
-        {/* Tabs */}
-        <div className="bg-white rounded-lg shadow-md mb-6">
-          <div className="border-b border-gray-200">
-            <nav className="flex -mb-px">
+      {/* Tabs */}
+      <div className="bg-white rounded-lg shadow-md mb-6">
+        <div className="border-b border-gray-200">
+          <nav className="flex -mb-px">
               <button
                 onClick={() => setActiveTab('incoming')}
                 className={`flex-1 py-4 px-6 text-center border-b-2 font-medium text-sm transition-colors ${
@@ -350,6 +327,5 @@ export function ConnectionsPage() {
           )}
         </div>
       </main>
-    </div>
   );
 }

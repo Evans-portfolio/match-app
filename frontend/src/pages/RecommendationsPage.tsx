@@ -104,7 +104,7 @@ export function RecommendationsPage() {
   };
 
   const handleViewProfile = (userId: string) => {
-    navigate(`/users/${userId}`);
+    navigate(`/profile/${userId}`);
   };
 
   const handleSendRequest = async (userId: string) => {
@@ -117,31 +117,8 @@ export function RecommendationsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-100">
-        <nav className="bg-white shadow-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16 items-center">
-              <Link to="/" className="text-2xl font-bold text-blue-600 flex items-center space-x-2">
-                <MatchMeLogo size="sm" showText={false} />
-                <span>Match-Me</span>
-              </Link>
-              <div className="flex space-x-4">
-                <Link to="/profile" className="text-gray-600 hover:text-gray-900">
-                  My Profile
-                </Link>
-                <Link to="/edit-profile" className="text-gray-600 hover:text-gray-900">
-                  Edit Profile
-                </Link>
-                <Link to="/connections" className="text-gray-600 hover:text-gray-900">
-                  Connections
-                </Link>
-              </div>
-            </div>
-          </div>
-        </nav>
-        <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-          <div className="text-xl text-gray-600">Loading recommendations...</div>
-        </div>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-xl text-gray-600">Loading recommendations...</div>
       </div>
     );
   }
@@ -156,48 +133,27 @@ export function RecommendationsPage() {
       error.message.includes('Location must be set');
 
     return (
-      <div className="min-h-screen bg-gray-100">
-        <nav className="bg-white shadow-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16 items-center">
-              <Link to="/" className="text-2xl font-bold text-blue-600">
-                Match-Me
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
+          {isLocationMissing ? (
+            <>
+              <FaMapMarkerAlt className="text-blue-600 text-6xl mx-auto mb-4" />
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                Location Required
+              </h2>
+              <p className="text-gray-600 mb-6">
+                You need to set your location to receive recommendations from users in your area.
+              </p>
+              <Link
+                to="/edit-profile"
+                className="block w-full px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
+              >
+                Set Your Location
               </Link>
-              <div className="flex space-x-4">
-                <Link to="/profile" className="text-gray-600 hover:text-gray-900">
-                  My Profile
-                </Link>
-                <Link to="/edit-profile" className="text-gray-600 hover:text-gray-900">
-                  Edit Profile
-                </Link>
-                <Link to="/connections" className="text-gray-600 hover:text-gray-900">
-                  Connections
-                </Link>
-              </div>
-            </div>
-          </div>
-        </nav>
-        <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-          <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-            {isLocationMissing ? (
-              <>
-                <FaMapMarkerAlt className="text-blue-600 text-6xl mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                  Location Required
-                </h2>
-                <p className="text-gray-600 mb-6">
-                  You need to set your location to receive recommendations from users in your area.
-                </p>
-                <Link
-                  to="/edit-profile"
-                  className="block w-full px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
-                >
-                  Set Your Location
-                </Link>
-              </>
-            ) : isProfileIncomplete ? (
-              <>
-                <FaEdit className="text-blue-600 text-6xl mx-auto mb-4" />
+            </>
+          ) : isProfileIncomplete ? (
+            <>
+              <FaEdit className="text-blue-600 text-6xl mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                   Complete Your Profile
                 </h2>
@@ -233,55 +189,12 @@ export function RecommendationsPage() {
             )}
           </div>
         </div>
-      </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Navigation */}
-      <nav className="bg-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <Link to="/" className="text-2xl font-bold text-blue-600">
-              Match-Me
-            </Link>
-            <div className="flex space-x-4">
-              <Link
-                to="/profile"
-                className="text-gray-600 hover:text-gray-900"
-              >
-                My Profile
-              </Link>
-              <Link
-                to="/connections"
-                className="text-gray-600 hover:text-gray-900"
-              >
-                Connections
-              </Link>
-              <Link
-                to="/chat"
-                className="text-gray-600 hover:text-gray-900"
-              >
-                Messages
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Recommended for You
-          </h1>
-          <p className="text-gray-600">
-            {data?.length || 0} matches found based on your interests and location
-            {myProfile?.location ? ` in ${myProfile.location.name}` : ''}
-          </p>
-        </div>
-
-        {/* Recommendations Grid */}
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Recommendations Grid */}
         {recommendations.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {recommendations.map((rec) => {
@@ -343,7 +256,7 @@ export function RecommendationsPage() {
                   Complete your bio to get personalized recommendations from users in {myProfile.location.name}.
                 </p>
                 <Link
-                  to="/edit-bio"
+                  to="/profile/edit-bio"
                   className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                 >
                   Complete Your Bio
@@ -353,6 +266,5 @@ export function RecommendationsPage() {
           </div>
         ) : null}
       </main>
-    </div>
   );
 }

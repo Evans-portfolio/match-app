@@ -17,6 +17,8 @@ class SocketService {
    * Initialize Socket.IO server
    */
   setupSocketIO(httpServer: HTTPServer): SocketIOServer {
+    console.log('🔧 Setting up Socket.IO server...');
+    
     this.io = new SocketIOServer(httpServer, {
       cors: {
         origin: config.socket.corsOrigin,
@@ -24,31 +26,39 @@ class SocketService {
         credentials: true,
       },
       path: config.socket.path,
+      transports: ['websocket', 'polling'],
+      allowEIO3: true,
+      pingTimeout: 60000,
+      pingInterval: 25000,
     });
 
-    console.log('✅ Socket.IO configured with CORS origin:', config.socket.corsOrigin);
+    console.log('✅ Socket.IO server created');
+
+    // Get the default namespace explicitly
+    const mainNamespace = this.io.of('/');
 
     // Authentication middleware
-    this.io.use(async (socket: AuthenticatedSocket, next) => {
+    mainNamespace.use(async (socket: AuthenticatedSocket, next) => {
       try {
-        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(' ')[1];
+        const token = socket.handshake.auth.token;
 
         if (!token) {
-          return next(new Error('Authentication error: Token missing'));
+          return next(new Error('Authentication token required'));
         }
 
-        const decoded = verifyToken(token);
+        const decoded = await verifyToken(token);
         socket.userId = decoded.userId;
         socket.userEmail = decoded.email;
 
         next();
       } catch (error) {
-        next(new Error('Authentication error: Invalid token'));
+        console.error('Socket authentication failed:', error);
+        next(new Error('Authentication failed'));
       }
     });
 
-    // Connection handler
-    this.io.on('connection', (socket: AuthenticatedSocket) => {
+    // Connection handler on the main namespace
+    mainNamespace.on('connection', (socket: AuthenticatedSocket) => {
       const userId = socket.userId!;
 
       // Store user's socket ID in a Set to support multiple sessions
@@ -99,16 +109,22 @@ class SocketService {
           // Get other participant
           const otherUserId = await chatService.getOtherParticipant(chatId, userId);
 
-          // Broadcast to chat room
-          this.io!.to(`chat:${chatId}`).emit('new_message', {
+          const messageData = {
             chatId,
             messageId: message.id,
             senderId: userId,
             content: content.trim(),
             createdAt: message.createdAt,
-          });
+          };
 
-          // Also emit to other user's personal room (in case they're not in chat room)
+          // Broadcast to chat room (all users currently in this chat)
+          this.io!.to(`chat:${chatId}`).emit('new_message', messageData);
+
+          // Send to other user's personal room only (sender already gets it from chat room)
+          // If other user is in chat, they'll get from chat room; if not, they get from personal room
+          this.io!.to(`user:${otherUserId}`).emit('new_message', messageData);
+
+          // Send notification to other user
           this.io!.to(`user:${otherUserId}`).emit('new_message_notification', {
             chatId,
             messageId: message.id,

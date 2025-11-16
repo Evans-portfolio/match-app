@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { userService } from '../services/user.service';
 import type { MyProfile } from '../types';
 import { 
@@ -17,13 +17,25 @@ import {
   FaEnvelope
 } from 'react-icons/fa';
 import { MatchMeLogo } from '../components/common/MatchMeLogo';
+import { useAuth } from '../contexts/authContext.types';
 
 export function ProfilePage() {
   const navigate = useNavigate();
+  const { userId } = useParams<{ userId: string }>();
+  const { userId: currentUserId } = useAuth();
+  
+  // Определяем, чей профиль показываем - свой или другого пользователя
+  const isOwnProfile = !userId || userId === currentUserId;
 
   const { data: user, isLoading, error } = useQuery<MyProfile>({
-    queryKey: ['profile'],
-    queryFn: () => userService.getMyProfile(),
+    queryKey: ['profile', userId || currentUserId],
+    queryFn: () => {
+      if (isOwnProfile) {
+        return userService.getMyProfile();
+      } else {
+        return userService.getUserProfileWithBio(userId!);
+      }
+    },
   });
 
   if (isLoading) {
@@ -136,8 +148,8 @@ export function ProfilePage() {
                   {user.location.name}, {user.location.country}
                 </p>
               )}
-              {/* Email - always show for own profile */}
-              {user.email && (
+              {/* Email - только для своего профиля */}
+              {isOwnProfile && user.email && (
                 <p className="text-md text-gray-500 mt-2 flex items-center justify-center">
                   <FaEnvelope className="mr-2" />
                   {user.email}
@@ -145,26 +157,41 @@ export function ProfilePage() {
               )}
             </div>
 
-            {/* Edit Buttons */}
-            <div className="flex justify-center gap-4 mb-8">
-                <Link
-                  to="/profile/edit"
+            {/* Кнопка отправки сообщения - для чужих профилей */}
+            {!isOwnProfile && (
+              <div className="flex justify-center gap-4 mb-8">
+                <button
+                  onClick={() => navigate(`/chats?userId=${userId}`)}
                   className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
                 >
-                  <FaEdit />
-                  <span>Edit Profile</span>
-                </Link>
-                <Link
-                  to="/profile/edit-bio"
-                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
-                >
-                  <FaBullseye />
-                  <span>Edit Interests</span>
-                </Link>
-            </div>
+                  <FaComments />
+                  <span>Send Message</span>
+                </button>
+              </div>
+            )}
 
-            {/* Profile Completion Alert */}
-            {!profileComplete && (
+            {/* Edit Buttons - только для своего профиля */}
+            {isOwnProfile && (
+              <div className="flex justify-center gap-4 mb-8">
+                  <Link
+                    to="/profile/edit"
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
+                  >
+                    <FaEdit />
+                    <span>Edit Profile</span>
+                  </Link>
+                  <Link
+                    to="/profile/edit-bio"
+                    className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg flex items-center space-x-2"
+                  >
+                    <FaBullseye />
+                    <span>Edit Interests</span>
+                  </Link>
+              </div>
+            )}
+
+            {/* Profile Completion Alert - только для своего профиля */}
+            {isOwnProfile && !profileComplete && (
               <div className="mb-8 bg-gradient-to-r from-yellow-50 to-amber-50 border-4 border-yellow-300 rounded-2xl p-6">
                 <div className="flex items-start">
                   <FaExclamationTriangle className="text-yellow-600 text-4xl mr-4" />

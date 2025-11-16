@@ -52,26 +52,21 @@ export class ChatController {
     try {
       const userId = req.userId!;
       const { chatId } = req.params;
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
+      const before = req.query.before as string | undefined;
+      const limit = parseInt(req.query.limit as string) || 10;
 
-      if (page < 1) {
-        res.status(400).json({ error: 'Page must be >= 1' });
+      if (limit < 1) {
+        res.status(400).json({ error: 'Limit must be at least 1' });
         return;
       }
 
-      if (limit < 1 || limit > 100) {
-        res.status(400).json({ error: 'Limit must be between 1 and 100' });
-        return;
-      }
-
-      const messages = await chatService.getMessages(chatId, userId, page, limit);
+      const messages = await chatService.getMessages(chatId, userId, limit, before);
 
       res.status(200).json({
         messages,
         count: messages.length,
-        page,
-        limit,
+        hasMore: messages.length === limit, // If we got full limit, there might be more
+        cursor: messages.length > 0 ? messages[0].id : null, // First (oldest) message ID for next request
       });
     } catch (error) {
       if (error instanceof Error) {
