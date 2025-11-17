@@ -27,7 +27,6 @@ tmp/
 
 # File uploads
 uploads/
-public/uploads/
 
 # IDE
 .vscode/
@@ -36,7 +35,3 @@ public/uploads/
 *.swo
 *~
 .DS_Store
-
-#Test
-logs.md
-task.md
