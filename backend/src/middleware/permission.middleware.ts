@@ -18,10 +18,10 @@ export const canViewProfile = async (
     const hasPermission = await userService.canViewProfile(requesterId, targetUserId);
 
     if (!hasPermission) {
-      res.status(403).json({
-        error: 'You do not have permission to view this profile',
-        message:
-          'Profiles are only viewable if you are connected, have a pending connection request, or they appear in your recommendations',
+      // Per requirement #40: Return 404 instead of 403 to prevent bad actors from
+      // distinguishing between "does not exist" and "has blocked the user"
+      res.status(404).json({
+        error: 'User not found',
       });
       return;
     }
