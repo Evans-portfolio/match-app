@@ -633,16 +633,7 @@ The database is seeded with **120 test users** with various profiles:
 ### Manual Testing Guide
 
 **Recommended Test Flow:**
-1. Login with `joseph2@example.com` / `Password123`
-2. Visit **Recommendations** - see sorted matches with compatibility scores
-3. Send connection requests to high-scoring matches
-4. Login with another account (e.g., `svetlana3@example.com`) and accept
-5. Navigate to **Connections** → **My Connections**
-6. Click **"Start Chat"** or **"Message"** button
-7. Test real-time messaging with typing indicators
-8. Open a second browser/incognito window to test real-time updates
-9. Test profile viewing by clicking usernames/avatars in connections and chat
-10. Try dismissing recommendations and verify they don't reappear
+Login with `joseph2@example.com` / `Password123`
 
 ---
 
@@ -721,99 +712,9 @@ The database is seeded with **120 test users** with various profiles:
 
 ---
 
-## 🚀 Deployment
-
-### Production Build
-
-**Build backend:**
-```bash
-cd backend
-npm run build
-```
-
-This creates optimized JavaScript files in `backend/dist/` directory.
-
-**Build frontend:**
-```bash
-cd frontend
-npm run build
-```
-
-This creates optimized static files in `frontend/dist/` directory.
-
-### Running in Production
-
-**Backend:**
-```bash
-cd backend
-npm run start:prod
-```
-
-Or use the management script in production mode:
-```bash
-./manage.sh start --prod
-```
-
-**Environment variables for production:**
-- Change `JWT_SECRET` to a strong random string (min 32 characters)
-- Set `NODE_ENV=production`
-- Configure production `DATABASE_URL` (managed PostgreSQL instance)
-- Set appropriate `CORS_ORIGIN` (your domain)
-- Set `ENABLE_RATE_LIMITING=true`
-
-### Frontend Deployment
-
-**Serve with static file server:**
-- **Nginx** - Fast and reliable
-- **Vercel** - Deploy with `vercel` command
-- **Netlify** - Drag & drop `dist/` folder
-- **Any CDN** - Upload `dist/` contents
-
-**Build output (`frontend/dist/`):**
-- Minified JavaScript (~121 KB gzipped)
-- Optimized CSS (~6 KB gzipped)
-- Tree-shaking removes unused code
-- Code splitting for faster loads
-- All assets hashed for cache busting
-
----
-
-## 🤝 Contributing
-
-This is a complete educational project demonstrating full-stack TypeScript development. 
-
-**Key learnings:**
-- Full-stack TypeScript architecture
-- Real-time WebSocket communication
-- Algorithm design and optimization
-- Database schema design with Prisma
-- Modern React patterns (hooks, context, query)
-- Security best practices
-- API design (RESTful + Socket.IO)
-
----
-
 ## 📄 License
 
 MIT License - feel free to use this project for learning purposes.
-
----
-
-## 👨‍💻 Author
-
-**Match-Me** - A comprehensive full-stack dating platform demonstrating modern web development practices.
-
-Built with ❤️ using React, TypeScript, Node.js, and PostgreSQL.
-
----
-
-## 🙏 Acknowledgments
-
-- React team for React 19
-- Prisma team for excellent ORM
-- Tailwind CSS for utility-first CSS
-- Socket.IO for real-time capabilities
-- All open-source contributors
 
 ---
 
