@@ -26,6 +26,11 @@ export function EditBioPage() {
     lookingForFoodPreferences: [] as string[],
     lookingForTravelStyle: '' as string,
     maxDistance: null as number | null,
+    interestsWeight: 5,
+    hobbiesWeight: 5,
+    musicGenresWeight: 5,
+    foodPreferencesWeight: 5,
+    travelStyleWeight: 5,
   });
 
   const [newTag, setNewTag] = useState({
@@ -55,6 +60,11 @@ export function EditBioPage() {
         lookingForFoodPreferences: user.bio.lookingForFoodPreferences || [],
         lookingForTravelStyle: user.bio.lookingForTravelStyle || '',
         maxDistance: user.bio.maxDistance || null,
+        interestsWeight: user.bio.interestsWeight ?? 5,
+        hobbiesWeight: user.bio.hobbiesWeight ?? 5,
+        musicGenresWeight: user.bio.musicGenresWeight ?? 5,
+        foodPreferencesWeight: user.bio.foodPreferencesWeight ?? 5,
+        travelStyleWeight: user.bio.travelStyleWeight ?? 5,
       });
     }
   }, [user]);
@@ -528,6 +538,119 @@ export function EditBioPage() {
                   You'll see recommendations within {formData.maxDistance} km from your location
                 </p>
               )}
+            </div>
+
+            {/* Preference Weights Section */}
+            <div className="border-t pt-6 mt-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Preference Weights</h2>
+              <p className="text-sm text-gray-600 mb-4">
+                Customize how important each category is for your matches (1 = Low importance, 10 = Very important)
+              </p>
+
+              {/* Interests Weight */}
+              <div className="mb-4">
+                <label htmlFor="interestsWeight" className="block text-sm font-medium text-gray-700 mb-2">
+                  Interests Importance: <span className="text-blue-600 font-semibold">{formData.interestsWeight}/10</span>
+                </label>
+                <input
+                  type="range"
+                  id="interestsWeight"
+                  min="1"
+                  max="10"
+                  value={formData.interestsWeight}
+                  onChange={(e) => setFormData({ ...formData, interestsWeight: parseInt(e.target.value) })}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
+
+              {/* Hobbies Weight */}
+              <div className="mb-4">
+                <label htmlFor="hobbiesWeight" className="block text-sm font-medium text-gray-700 mb-2">
+                  Hobbies Importance: <span className="text-blue-600 font-semibold">{formData.hobbiesWeight}/10</span>
+                </label>
+                <input
+                  type="range"
+                  id="hobbiesWeight"
+                  min="1"
+                  max="10"
+                  value={formData.hobbiesWeight}
+                  onChange={(e) => setFormData({ ...formData, hobbiesWeight: parseInt(e.target.value) })}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
+
+              {/* Music Genres Weight */}
+              <div className="mb-4">
+                <label htmlFor="musicGenresWeight" className="block text-sm font-medium text-gray-700 mb-2">
+                  Music Genres Importance: <span className="text-blue-600 font-semibold">{formData.musicGenresWeight}/10</span>
+                </label>
+                <input
+                  type="range"
+                  id="musicGenresWeight"
+                  min="1"
+                  max="10"
+                  value={formData.musicGenresWeight}
+                  onChange={(e) => setFormData({ ...formData, musicGenresWeight: parseInt(e.target.value) })}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
+
+              {/* Food Preferences Weight */}
+              <div className="mb-4">
+                <label htmlFor="foodPreferencesWeight" className="block text-sm font-medium text-gray-700 mb-2">
+                  Food Preferences Importance: <span className="text-blue-600 font-semibold">{formData.foodPreferencesWeight}/10</span>
+                </label>
+                <input
+                  type="range"
+                  id="foodPreferencesWeight"
+                  min="1"
+                  max="10"
+                  value={formData.foodPreferencesWeight}
+                  onChange={(e) => setFormData({ ...formData, foodPreferencesWeight: parseInt(e.target.value) })}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
+
+              {/* Travel Style Weight */}
+              <div className="mb-4">
+                <label htmlFor="travelStyleWeight" className="block text-sm font-medium text-gray-700 mb-2">
+                  Travel Style Importance: <span className="text-blue-600 font-semibold">{formData.travelStyleWeight}/10</span>
+                </label>
+                <input
+                  type="range"
+                  id="travelStyleWeight"
+                  min="1"
+                  max="10"
+                  value={formData.travelStyleWeight}
+                  onChange={(e) => setFormData({ ...formData, travelStyleWeight: parseInt(e.target.value) })}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
             </div>
 
             {error && (

@@ -16,6 +16,14 @@ export interface Preferences {
   lookingForTravelStyle: string | null;
 }
 
+export interface PreferenceWeights {
+  interestsWeight: number;         // 1-10 scale
+  hobbiesWeight: number;           // 1-10 scale
+  musicGenresWeight: number;       // 1-10 scale
+  foodPreferencesWeight: number;   // 1-10 scale
+  travelStyleWeight: number;       // 1-10 scale
+}
+
 export interface UpdateBioDTO {
   interests?: string[];
   hobbies?: string[];
@@ -27,4 +35,9 @@ export interface UpdateBioDTO {
   lookingForMusicGenres?: string[];
   lookingForFoodPreferences?: string[];
   lookingForTravelStyle?: string | null;
+  interestsWeight?: number;
+  hobbiesWeight?: number;
+  musicGenresWeight?: number;
+  foodPreferencesWeight?: number;
+  travelStyleWeight?: number;
 }

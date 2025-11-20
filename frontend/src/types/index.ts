@@ -55,6 +55,12 @@ export interface Bio {
   lookingForFoodPreferences: string[];
   lookingForTravelStyle: string | null;
   maxDistance: number | null;
+  // Preference weights (1-10 scale)
+  interestsWeight: number;
+  hobbiesWeight: number;
+  musicGenresWeight: number;
+  foodPreferencesWeight: number;
+  travelStyleWeight: number;
   isCompleted: boolean;
   createdAt: string;
   updatedAt: string;

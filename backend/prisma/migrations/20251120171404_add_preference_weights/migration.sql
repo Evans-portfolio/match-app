@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "bios" ADD COLUMN     "foodPreferencesWeight" INTEGER NOT NULL DEFAULT 5,
+ADD COLUMN     "hobbiesWeight" INTEGER NOT NULL DEFAULT 5,
+ADD COLUMN     "interestsWeight" INTEGER NOT NULL DEFAULT 5,
+ADD COLUMN     "musicGenresWeight" INTEGER NOT NULL DEFAULT 5,
+ADD COLUMN     "travelStyleWeight" INTEGER NOT NULL DEFAULT 5;

@@ -2,22 +2,25 @@ import { Bio } from '@prisma/client';
 
 /**
  * EXCEPTIONAL MATCHING ALGORITHM
- * 
+ *
  * Key improvements over basic matching:
  * 1. Bidirectional scoring - ensures mutual compatibility
  * 2. Preference boosting - rewards matches that align with "looking for" criteria
  * 3. Weighted categories - prioritizes important attributes (interests > food)
- * 4. Normalization - converts raw scores to 0-100 scale for fair comparison
- * 
+ * 4. User-customizable weights - allows users to specify importance of each category
+ * 5. Normalization - converts raw scores to 0-100 scale for fair comparison
+ *
  * Algorithm Philosophy:
  * - Not just "do they match me?" but "do we match each other?"
  * - Quality over quantity - better to show fewer great matches than many mediocre ones
  * - User preferences matter - what they're looking for is weighted higher
+ * - Personalized matching - users control what matters most to them
  */
 
 /**
  * Calculate match score between two users based on their bio data
- * 
+ * Now includes user-defined preference weights (1-10 scale)
+ *
  * @param userBio - Current user's bio
  * @param candidateBio - Candidate user's bio
  * @returns Score (0-100)
@@ -31,70 +34,85 @@ export function calculateMatchScore(userBio: Bio, candidateBio: Bio): number {
     return arr1.filter(item => arr2.includes(item)).length;
   };
 
-  // Category weights (based on importance for connection quality):
-  // Interests are most important (people bond over shared interests)
-  // Hobbies are second (shared activities)
-  // Music is third (cultural compatibility)
-  // Food is fourth (lifestyle compatibility)
-  // Travel style is highly weighted as it's a single strong indicator
+  // Get user's preference weights (1-10 scale, default 5)
+  // These allow users to customize what matters most to them
+  const interestsWeight = userBio.interestsWeight ?? 5;
+  const hobbiesWeight = userBio.hobbiesWeight ?? 5;
+  const musicGenresWeight = userBio.musicGenresWeight ?? 5;
+  const foodPreferencesWeight = userBio.foodPreferencesWeight ?? 5;
+  const travelStyleWeight = userBio.travelStyleWeight ?? 5;
 
-  // 1. Interests matching (weight: 5 points per match)
+  // Base points per match for each category
+  // These are multiplied by the user's preference weight
+  const BASE_POINTS_PER_MATCH = 1;
+  const BASE_TRAVEL_POINTS = 2; // Travel is worth 2 base points (binary match)
+
+  // 1. Interests matching (base: 1 point per match * user weight)
   const interestMatches = countMatches(userBio.interests, candidateBio.interests);
-  score += interestMatches * 5;
-  maxPossibleScore += Math.min(userBio.interests.length, candidateBio.interests.length) * 5;
+  const interestScore = interestMatches * BASE_POINTS_PER_MATCH * interestsWeight;
+  score += interestScore;
+  const maxInterestMatches = Math.min(userBio.interests.length, candidateBio.interests.length);
+  maxPossibleScore += maxInterestMatches * BASE_POINTS_PER_MATCH * interestsWeight;
 
-  // 2. Hobbies matching (weight: 4 points per match)
+  // 2. Hobbies matching (base: 1 point per match * user weight)
   const hobbyMatches = countMatches(userBio.hobbies, candidateBio.hobbies);
-  score += hobbyMatches * 4;
-  maxPossibleScore += Math.min(userBio.hobbies.length, candidateBio.hobbies.length) * 4;
+  const hobbyScore = hobbyMatches * BASE_POINTS_PER_MATCH * hobbiesWeight;
+  score += hobbyScore;
+  const maxHobbyMatches = Math.min(userBio.hobbies.length, candidateBio.hobbies.length);
+  maxPossibleScore += maxHobbyMatches * BASE_POINTS_PER_MATCH * hobbiesWeight;
 
-  // 3. Music genres matching (weight: 3 points per match)
+  // 3. Music genres matching (base: 1 point per match * user weight)
   const musicMatches = countMatches(userBio.musicGenres, candidateBio.musicGenres);
-  score += musicMatches * 3;
-  maxPossibleScore += Math.min(userBio.musicGenres.length, candidateBio.musicGenres.length) * 3;
+  const musicScore = musicMatches * BASE_POINTS_PER_MATCH * musicGenresWeight;
+  score += musicScore;
+  const maxMusicMatches = Math.min(userBio.musicGenres.length, candidateBio.musicGenres.length);
+  maxPossibleScore += maxMusicMatches * BASE_POINTS_PER_MATCH * musicGenresWeight;
 
-  // 4. Food preferences matching (weight: 2 points per match)
+  // 4. Food preferences matching (base: 1 point per match * user weight)
   const foodMatches = countMatches(userBio.foodPreferences, candidateBio.foodPreferences);
-  score += foodMatches * 2;
-  maxPossibleScore += Math.min(userBio.foodPreferences.length, candidateBio.foodPreferences.length) * 2;
+  const foodScore = foodMatches * BASE_POINTS_PER_MATCH * foodPreferencesWeight;
+  score += foodScore;
+  const maxFoodMatches = Math.min(userBio.foodPreferences.length, candidateBio.foodPreferences.length);
+  maxPossibleScore += maxFoodMatches * BASE_POINTS_PER_MATCH * foodPreferencesWeight;
 
-  // 5. Travel style matching (weight: 10 points if exact match)
-  if (userBio.travelStyle && candidateBio.travelStyle && 
+  // 5. Travel style matching (base: 2 points * user weight if exact match)
+  if (userBio.travelStyle && candidateBio.travelStyle &&
       userBio.travelStyle === candidateBio.travelStyle) {
-    score += 10;
+    score += BASE_TRAVEL_POINTS * travelStyleWeight;
   }
   if (userBio.travelStyle && candidateBio.travelStyle) {
-    maxPossibleScore += 10;
+    maxPossibleScore += BASE_TRAVEL_POINTS * travelStyleWeight;
   }
 
-  // PREFERENCE BOOSTING (NEW!)
+  // PREFERENCE BOOSTING
   // If user specified what they're looking for, reward candidates who match
   // This is weighted 1.5x higher because it's what the user explicitly wants
+  // Also applies the user's preference weight for each category
   const PREFERENCE_BOOST = 1.5;
 
   if (userBio.lookingForInterests.length > 0) {
     const lookingForMatches = countMatches(userBio.lookingForInterests, candidateBio.interests);
-    score += lookingForMatches * 5 * PREFERENCE_BOOST; // Same as interests but boosted
+    score += lookingForMatches * BASE_POINTS_PER_MATCH * interestsWeight * PREFERENCE_BOOST;
   }
 
   if (userBio.lookingForHobbies.length > 0) {
     const lookingForHobbyMatches = countMatches(userBio.lookingForHobbies, candidateBio.hobbies);
-    score += lookingForHobbyMatches * 4 * PREFERENCE_BOOST; // Same as hobbies but boosted
+    score += lookingForHobbyMatches * BASE_POINTS_PER_MATCH * hobbiesWeight * PREFERENCE_BOOST;
   }
 
   if (userBio.lookingForMusicGenres.length > 0) {
     const lookingForMusicMatches = countMatches(userBio.lookingForMusicGenres, candidateBio.musicGenres);
-    score += lookingForMusicMatches * 3 * PREFERENCE_BOOST;
+    score += lookingForMusicMatches * BASE_POINTS_PER_MATCH * musicGenresWeight * PREFERENCE_BOOST;
   }
 
   if (userBio.lookingForFoodPreferences.length > 0) {
     const lookingForFoodMatches = countMatches(userBio.lookingForFoodPreferences, candidateBio.foodPreferences);
-    score += lookingForFoodMatches * 2 * PREFERENCE_BOOST;
+    score += lookingForFoodMatches * BASE_POINTS_PER_MATCH * foodPreferencesWeight * PREFERENCE_BOOST;
   }
 
   if (userBio.lookingForTravelStyle && candidateBio.travelStyle &&
       userBio.lookingForTravelStyle === candidateBio.travelStyle) {
-    score += 10 * PREFERENCE_BOOST;
+    score += BASE_TRAVEL_POINTS * travelStyleWeight * PREFERENCE_BOOST;
   }
 
   // Calculate percentage score (0-100)
