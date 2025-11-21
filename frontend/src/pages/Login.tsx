@@ -23,8 +23,9 @@ export default function Login() {
     try {
       await login(formData.email, formData.password);
       navigate('/recommendations');
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Invalid email or password');
+    } catch (err) {
+      const error = err as { response?: { data?: { error?: string } } };
+      setError(error.response?.data?.error || 'Invalid email or password');
     } finally {
       setLoading(false);
     }
