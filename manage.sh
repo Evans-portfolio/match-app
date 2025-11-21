@@ -730,10 +730,13 @@ reset_database_empty() {
     # Export DATABASE_URL
     export $(grep "^DATABASE_URL=" "$BACKEND_DIR/.env" | xargs)
     
-    print_step "Resetting database (without seed)..."
+    print_step "Resetting database (without user seed)..."
     npx prisma migrate reset --force --skip-seed
     
-    print_success "Database reset complete (empty - no seed data)"
+    print_step "Seeding base data (locations)..."
+    npx ts-node prisma/seed-base.ts
+    
+    print_success "Database reset complete with base data (no users)"
     print_info "You can now manually create test users through the UI"
     
     cd "$PROJECT_DIR"
@@ -825,7 +828,7 @@ show_help() {
     echo -e "  ${GREEN}studio${NC}          Start Prisma Studio (database GUI)"
     echo -e "  ${GREEN}studio-stop${NC}     Stop Prisma Studio"
     echo -e "  ${GREEN}reset-db${NC}        Reset database with 120 test users (WARNING: deletes all data)"
-    echo -e "  ${GREEN}reset-db-empty${NC}  Reset database without seed data (WARNING: deletes all data)"
+    echo -e "  ${GREEN}reset-db-empty${NC}  Reset database with base data only (no test users)"
     echo -e "  ${GREEN}help${NC}            Show this help message"
     echo ""
     echo -e "${YELLOW}Examples:${NC}"
