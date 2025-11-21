@@ -2,7 +2,7 @@ import { Router } from 'express';
 import userController from '../controllers/user.controller';
 import { authenticateToken } from '../middleware/auth.middleware';
 import { canViewProfile } from '../middleware/permission.middleware';
-import { updateProfileValidation, updateBioValidation, uuidParamValidation } from '../middleware/validation.middleware';
+import { updateProfileValidation, updateBioValidation } from '../middleware/validation.middleware';
 
 const router = Router();
 
@@ -63,20 +63,20 @@ router.delete('/me/profile/picture', userController.removeProfilePicture.bind(us
  * Get user basic info (name, profile picture)
  * Requires permission to view profile
  */
-router.get('/:id', uuidParamValidation('id'), canViewProfile, userController.getUser.bind(userController));
+router.get('/:id', canViewProfile, userController.getUser.bind(userController));
 
 /**
  * GET /api/users/:id/profile
  * Get user profile (about me info)
  * Requires permission to view profile
  */
-router.get('/:id/profile', uuidParamValidation('id'), canViewProfile, userController.getUserProfile.bind(userController));
+router.get('/:id/profile', canViewProfile, userController.getUserProfile.bind(userController));
 
 /**
  * GET /api/users/:id/bio
  * Get user bio (biographical data)
  * Requires permission to view profile
  */
-router.get('/:id/bio', uuidParamValidation('id'), canViewProfile, userController.getUserBio.bind(userController));
+router.get('/:id/bio', canViewProfile, userController.getUserBio.bind(userController));
 
 export default router;
