@@ -145,6 +145,11 @@ export class UserService {
       lookingForFoodPreferences: bio.lookingForFoodPreferences,
       lookingForTravelStyle: bio.lookingForTravelStyle,
       maxDistance: bio.maxDistance,
+      interestsWeight: bio.interestsWeight,
+      hobbiesWeight: bio.hobbiesWeight,
+      musicGenresWeight: bio.musicGenresWeight,
+      foodPreferencesWeight: bio.foodPreferencesWeight,
+      travelStyleWeight: bio.travelStyleWeight,
       isCompleted: bio.isCompleted,
     };
 
@@ -232,6 +237,12 @@ export class UserService {
       lookingForMusicGenres?: string[];
       lookingForFoodPreferences?: string[];
       lookingForTravelStyle?: string | null;
+      maxDistance?: number | null;
+      interestsWeight?: number;
+      hobbiesWeight?: number;
+      musicGenresWeight?: number;
+      foodPreferencesWeight?: number;
+      travelStyleWeight?: number;
     }
   ) {
     // Check if bio exists, create if not

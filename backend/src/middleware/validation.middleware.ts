@@ -158,6 +158,36 @@ export const updateBioValidation = [
     .isIn(['MALE', 'FEMALE', 'OTHER', 'ANY'])
     .withMessage('Invalid gender value'),
   
+  body('maxDistance')
+    .optional()
+    .isInt({ min: 1, max: 10000 })
+    .withMessage('Max distance must be between 1 and 10000 km'),
+  
+  body('interestsWeight')
+    .optional()
+    .isInt({ min: 1, max: 10 })
+    .withMessage('Interests weight must be between 1 and 10'),
+  
+  body('hobbiesWeight')
+    .optional()
+    .isInt({ min: 1, max: 10 })
+    .withMessage('Hobbies weight must be between 1 and 10'),
+  
+  body('musicGenresWeight')
+    .optional()
+    .isInt({ min: 1, max: 10 })
+    .withMessage('Music genres weight must be between 1 and 10'),
+  
+  body('foodPreferencesWeight')
+    .optional()
+    .isInt({ min: 1, max: 10 })
+    .withMessage('Food preferences weight must be between 1 and 10'),
+  
+  body('travelStyleWeight')
+    .optional()
+    .isInt({ min: 1, max: 10 })
+    .withMessage('Travel style weight must be between 1 and 10'),
+  
   handleValidationErrors,
 ];
 
