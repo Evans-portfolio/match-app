@@ -248,21 +248,24 @@ bash run.sh start     # Start in development mode
 
 **Daily usage:**
 ```bash
-./manage.sh start          # Start in development mode (rate limiting disabled)
-./manage.sh start --prod   # Start in production mode (rate limiting enabled)
-./manage.sh stop           # Stop the application
-./manage.sh status         # Check what's running
-./manage.sh logs           # View logs (ctrl+C to exit)
-./manage.sh restart        # Restart in development mode
-./manage.sh restart --prod # Restart in production mode
-./manage.sh studio         # Open Prisma Studio (database UI)
-./manage.sh studio-stop    # Stop Prisma Studio
-./manage.sh reset-db       # Reset database with fresh seed data
+./manage.sh start                # Start with 120 test users (development mode)
+./manage.sh start --no-seed      # Start with empty database (for manual testing)
+./manage.sh start --prod         # Start in production mode (rate limiting enabled)
+./manage.sh stop                 # Stop the application
+./manage.sh status               # Check what's running
+./manage.sh logs                 # View logs (ctrl+C to exit)
+./manage.sh restart              # Restart in development mode
+./manage.sh restart --prod       # Restart in production mode
+./manage.sh studio               # Open Prisma Studio (database UI)
+./manage.sh studio-stop          # Stop Prisma Studio
+./manage.sh reset-db             # Reset database with 120 test users
+./manage.sh reset-db-empty       # Reset database without test users (empty)
 ```
 
 **Available Commands:**
 - `install` - Install all dependencies (backend + frontend)
-- `start` - Start all services (PostgreSQL + backend + frontend)
+- `start` - Start all services with 120 test users (PostgreSQL + backend + frontend)
+- `start --no-seed` - Start with empty database (no test users, for manual testing)
 - `start --prod` - Start in production mode (with rate limiting)
 - `stop` - Stop all services
 - `restart` - Restart all services
@@ -271,7 +274,8 @@ bash run.sh start     # Start in development mode
 - `logs` - View logs from backend and frontend
 - `studio` - Open Prisma Studio (database UI at port 5555)
 - `studio-stop` - Stop Prisma Studio
-- `reset-db` - Reset database (drops all data and re-seeds)
+- `reset-db` - Reset database with 120 test users (drops all data and re-seeds)
+- `reset-db-empty` - Reset database without test users (drops all data, empty DB)
 
 **Environment Modes:**
 - **Development** (default): Rate limiting disabled, debug logging, convenient for development
@@ -617,6 +621,42 @@ This shows:
 
 ## 🧪 Testing
 
+### API Testing (Requirements #12, #33-40)
+
+**Option 1: Interactive Menu (Recommended)**
+```bash
+./test-api-manual.sh
+```
+- Interactive menu to test individual endpoints
+- Shows curl commands you can copy to Postman/Insomnia
+- Pretty JSON output with jq
+- Works in any terminal
+- **Tests all requirements**: #12 (email privacy), #33-40 (API format)
+
+**Option 2: Automated Test Script (Quick Validation)**
+```bash
+./test-api.sh                              # Quick automated test (19 tests)
+./test-api.sh email@test.com Password123   # Custom credentials
+./test-api.sh email@test.com Password123 true  # Interactive mode with pauses
+```
+- 19 automated tests covering all requirements
+- Color-coded output (✓/✗)
+- Detailed explanations for failures
+- Progress summary at the end
+
+**Option 3: HTTP Files (for IDEs)**
+- **VS Code**: Open `api-examples.http` → Install REST Client extension
+- **IntelliJ/WebStorm**: Open `api-examples.http` → Built-in HTTP client
+- **Postman**: Import curl commands from scripts or copy from `api-examples.http`
+- **Any IDE**: Copy curl commands from `test-api-manual.sh`
+
+**📚 See `API-TESTING.md` for:**
+- Complete requirements overview (#12, #33-40)
+- Detailed testing instructions
+- Expected API response formats
+- Troubleshooting guide
+- Verification checklist
+
 ### Seeded Test Users
 The database is seeded with **120 test users** with various profiles:
 - **Email pattern**: `firstname{number}@example.com` (e.g., `joseph2@example.com`, `svetlana3@example.com`)
@@ -641,8 +681,36 @@ The database is seeded with **120 test users** with various profiles:
 
 ### Manual Testing Guide
 
-**Recommended Test Flow:**
-Login with `joseph2@example.com` / `Password123`
+**Option 1: Test with Seeded Users (120 users)**
+```bash
+./manage.sh start  # Default: includes 120 test users
+```
+Login with `joseph2@example.com` / `Password123` to explore recommendations and connections.
+
+**Option 2: Test Recommendation Algorithm (Requirements #4 and #5)**
+
+To test the matching algorithm with manually created users:
+
+```bash
+./manage.sh reset-db-empty  # Reset database to empty state
+```
+
+Then:
+1. **Register two users** through the UI (`http://localhost:5173`)
+2. **Complete their profiles** with obviously different characteristics:
+   - User A: interests=[Technology, Gaming], hobbies=[Coding], music=[Rock], location=Helsinki
+   - User B: interests=[Art, Fashion], hobbies=[Painting], music=[Classical], location=Helsinki
+3. **Check recommendations** - they should NOT appear (score < 30% threshold)
+4. **Modify profiles** to have matching characteristics:
+   - User A: interests=[Technology, Photography], hobbies=[Hiking, Photography], music=[Rock, Indie]
+   - User B: interests=[Photography, Travel], hobbies=[Hiking, Photography], music=[Indie, Rock]
+5. **Check recommendations** - they should NOW appear with high compatibility
+
+**Quick switch between modes:**
+```bash
+./manage.sh reset-db        # Switch to 120 test users
+./manage.sh reset-db-empty  # Switch to empty database
+```
 
 ---
 

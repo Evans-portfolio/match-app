@@ -141,9 +141,9 @@ export class ConnectionService {
 
   /**
    * Get all accepted connections for a user
-   * Returns array of connected user IDs
+   * Returns array of objects with only ID (Requirement #34: containing only the id)
    */
-  async getConnections(userId: string): Promise<string[]> {
+  async getConnections(userId: string): Promise<Array<{ id: string }>> {
     const connections = await prisma.connection.findMany({
       where: {
         OR: [
@@ -154,8 +154,10 @@ export class ConnectionService {
       select: { requesterId: true, receiverId: true },
     });
 
-    // Extract the other user's ID
-    return connections.map((c) => (c.requesterId === userId ? c.receiverId : c.requesterId));
+    // Extract the other user's ID and return as objects with only id (Requirement #34)
+    return connections.map((c) => ({
+      id: c.requesterId === userId ? c.receiverId : c.requesterId
+    }));
   }
 
   /**

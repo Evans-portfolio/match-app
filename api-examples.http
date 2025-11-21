@@ -1,0 +1,329 @@
+# Match-Me API Examples
+# 
+# This file can be used with VS Code REST Client extension
+# Install: https://marketplace.visualstudio.com/items?itemName=humao.rest-client
+#
+# Usage:
+# 1. Install REST Client extension in VS Code
+# 2. Start the application: ./manage.sh start
+# 3. Click "Send Request" above each request
+# 4. Copy JWT token from login response and replace @token variable below
+
+@baseUrl = http://localhost:3000
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI0YWU2OGI5Ni0zYWUzLTQ1M2EtODYzNC1kN2E1YmU4MDg1ODgiLCJlbWFpbCI6Impvc2VwaDJAZXhhbXBsZS5jb20iLCJpYXQiOjE3NjM3Mzg4MzUsImV4cCI6MTc2NDM0MzYzNX0.4Fo7J4TtCE3AMbO-VFChTaTDS-iW86PKhL0RUISqW7I
+
+### Health Check
+GET {{baseUrl}}/health
+
+###############################################
+# Authentication Endpoints (6)
+###############################################
+
+### 1. Register New User
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "reviewer@example.com",
+  "password": "Password123"
+}
+
+### 2. Login (get JWT token)
+# Copy the token from response and update @token variable above
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "joseph2@example.com",
+  "password": "Password123"
+}
+
+### 3. Login with test user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "svetlana3@example.com",
+  "password": "Password123"
+}
+
+### 4. Logout
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{token}}
+
+### 5. Forgot Password
+POST {{baseUrl}}/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "joseph2@example.com"
+}
+
+### 6. Reset Password
+POST {{baseUrl}}/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "RESET_TOKEN_FROM_EMAIL",
+  "newPassword": "NewPassword123"
+}
+
+### 7. Verify Reset Token
+GET {{baseUrl}}/api/auth/verify-reset-token/RESET_TOKEN_HERE
+
+###############################################
+# User/Profile Endpoints - /me shortcuts (11)
+###############################################
+
+### 8. GET /me (Requirement #39 - shortcut to /users/{id})
+# Returns: id, name, profile picture link
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+
+### 9. GET /me/profile (Requirement #39 - shortcut)
+# Returns: "about me" type information
+GET {{baseUrl}}/api/users/me/profile
+Authorization: Bearer {{token}}
+
+### 10. GET /me/bio (Requirement #39 - shortcut)
+# Returns: biographical data for matching (5+ data points)
+GET {{baseUrl}}/api/users/me/bio
+Authorization: Bearer {{token}}
+
+### 11. GET Profile Completion Status
+GET {{baseUrl}}/api/users/me/profile/completion
+Authorization: Bearer {{token}}
+
+### 12. UPDATE Profile
+PUT {{baseUrl}}/api/users/me/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "username": "joseph_smith",
+  "firstName": "Joseph",
+  "lastName": "Smith",
+  "aboutMe": "Love hiking and photography!"
+}
+
+### 13. UPDATE Bio (5+ biographical data points)
+PUT {{baseUrl}}/api/users/me/bio
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gender": "male",
+  "age": 28,
+  "interests": ["hiking", "photography", "reading"],
+  "hobbies": ["yoga", "cooking"],
+  "musicGenres": ["rock", "jazz"],
+  "foodPreferences": ["italian", "japanese"],
+  "travelStyle": "adventure",
+  "lookingForGender": "female",
+  "lookingForAgeMin": 25,
+  "lookingForAgeMax": 35,
+  "lookingForInterests": ["hiking", "travel"],
+  "locationId": 1,
+  "maxDistance": 50,
+  "interestsWeight": 8,
+  "hobbiesWeight": 5,
+  "musicGenresWeight": 6,
+  "foodPreferencesWeight": 4,
+  "travelStyleWeight": 7
+}
+
+### 14. Upload Profile Picture
+POST {{baseUrl}}/api/users/me/profile/picture
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="picture"; filename="profile.jpg"
+Content-Type: image/jpeg
+
+< ./path/to/your/image.jpg
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### 15. Delete Profile Picture
+DELETE {{baseUrl}}/api/users/me/profile/picture
+Authorization: Bearer {{token}}
+
+###############################################
+# User Endpoints - /users/{id} (Requirement #35-38, #40)
+###############################################
+
+### 16. GET /users/{id} (Requirement #35)
+# Returns: id, name, profile picture link
+# Returns HTTP 404 if not found or not allowed to view (Requirement #40)
+GET {{baseUrl}}/api/users/2
+Authorization: Bearer {{token}}
+
+### 17. GET /users/{id}/profile (Requirement #36)
+# Returns: id, "about me" type information
+# Returns HTTP 404 if not found or not allowed to view (Requirement #40)
+GET {{baseUrl}}/api/users/2/profile
+Authorization: Bearer {{token}}
+
+### 18. GET /users/{id}/bio (Requirement #37)
+# Returns: id, biographical data (5+ data points for matching)
+# Returns HTTP 404 if not found or not allowed to view (Requirement #40)
+GET {{baseUrl}}/api/users/2/bio
+Authorization: Bearer {{token}}
+
+### 19. Test HTTP 404 - Non-existent User (Requirement #40)
+GET {{baseUrl}}/api/users/99999
+Authorization: Bearer {{token}}
+
+### 20. Test HTTP 404 - Unauthorized Access (Requirement #40)
+# Should return 404 (not 403) to prevent user enumeration
+GET {{baseUrl}}/api/users/50/profile
+Authorization: Bearer {{token}}
+
+###############################################
+# Recommendations Endpoints (Requirement #33)
+###############################################
+
+### 21. GET /recommendations (Requirement #33)
+# Returns: Maximum 10 recommendations with ONLY id (no other data)
+# Query params: ?limit=10
+GET {{baseUrl}}/api/recommendations?limit=10
+Authorization: Bearer {{token}}
+
+### 22. GET Recommendation Count
+GET {{baseUrl}}/api/recommendations/count
+Authorization: Bearer {{token}}
+
+### 23. Dismiss Recommendation
+POST {{baseUrl}}/api/recommendations/5/dismiss
+Authorization: Bearer {{token}}
+
+### 24. Clear All Dismissed Recommendations
+DELETE {{baseUrl}}/api/recommendations/dismissed
+Authorization: Bearer {{token}}
+
+###############################################
+# Connections Endpoints (Requirement #34)
+###############################################
+
+### 25. GET /connections (Requirement #34)
+# Returns: List of connected profiles with ONLY id (no other data)
+GET {{baseUrl}}/api/connections
+Authorization: Bearer {{token}}
+
+### 26. GET Connection Count
+GET {{baseUrl}}/api/connections/count
+Authorization: Bearer {{token}}
+
+### 27. GET Incoming Connection Requests
+GET {{baseUrl}}/api/connections/requests/incoming
+Authorization: Bearer {{token}}
+
+### 28. GET Outgoing Connection Requests
+GET {{baseUrl}}/api/connections/requests/outgoing
+Authorization: Bearer {{token}}
+
+### 29. Send Connection Request
+POST {{baseUrl}}/api/connections/request/5
+Authorization: Bearer {{token}}
+
+### 30. Accept Connection Request
+PUT {{baseUrl}}/api/connections/requests/5/accept
+Authorization: Bearer {{token}}
+
+### 31. Reject Connection Request
+PUT {{baseUrl}}/api/connections/requests/5/reject
+Authorization: Bearer {{token}}
+
+### 32. Get Connection Status with User
+GET {{baseUrl}}/api/connections/status/5
+Authorization: Bearer {{token}}
+
+### 33. Disconnect from User
+DELETE {{baseUrl}}/api/connections/5
+Authorization: Bearer {{token}}
+
+###############################################
+# Chat Endpoints
+###############################################
+
+### 34. GET All Chats (ordered by most recent first)
+GET {{baseUrl}}/api/chats
+Authorization: Bearer {{token}}
+
+### 35. GET or Create Chat with User
+GET {{baseUrl}}/api/chats/with/5
+Authorization: Bearer {{token}}
+
+### 36. GET Chat Messages (paginated)
+# Query params: ?page=1&limit=50
+GET {{baseUrl}}/api/chats/1/messages?page=1&limit=50
+Authorization: Bearer {{token}}
+
+### 37. GET Chat Details
+GET {{baseUrl}}/api/chats/1/details
+Authorization: Bearer {{token}}
+
+### 38. Send Message
+POST {{baseUrl}}/api/chats/1/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "Hello! How are you?"
+}
+
+### 39. Mark Chat as Read
+PUT {{baseUrl}}/api/chats/1/read
+Authorization: Bearer {{token}}
+
+###############################################
+# Locations Endpoint
+###############################################
+
+### 40. GET All Locations (91 cities worldwide)
+GET {{baseUrl}}/api/locations
+
+###############################################
+# Example Flow for Testing Requirements #33-38
+###############################################
+
+### STEP 1: Get recommendations (only IDs) - Requirement #33
+GET {{baseUrl}}/api/recommendations?limit=5
+Authorization: Bearer {{token}}
+
+### STEP 2: Get user name and picture - Requirement #35, #38
+GET {{baseUrl}}/api/users/2
+Authorization: Bearer {{token}}
+
+### STEP 3: Get user profile (about me) - Requirement #36, #38
+GET {{baseUrl}}/api/users/2/profile
+Authorization: Bearer {{token}}
+
+### STEP 4: Get user bio (matching data) - Requirement #37, #38
+GET {{baseUrl}}/api/users/2/bio
+Authorization: Bearer {{token}}
+
+### STEP 5: Get connections (only IDs) - Requirement #34
+GET {{baseUrl}}/api/connections
+Authorization: Bearer {{token}}
+
+### STEP 6: Get connected user details
+GET {{baseUrl}}/api/users/3
+Authorization: Bearer {{token}}
+
+###############################################
+# Testing Security (Requirement #12, #22, #40)
+###############################################
+
+### Email Privacy Test - Email should NOT be in response
+GET {{baseUrl}}/api/users/2
+Authorization: Bearer {{token}}
+
+### HTTP 404 Test - Non-existent user
+GET {{baseUrl}}/api/users/99999
+Authorization: Bearer {{token}}
+
+### HTTP 404 Test - Unauthorized profile access (not recommended/requested/connected)
+# Should return 404, not 403, to prevent user enumeration
+GET {{baseUrl}}/api/users/100/profile
+Authorization: Bearer {{token}}

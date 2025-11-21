@@ -335,24 +335,62 @@ setup_database() {
     cd "$PROJECT_DIR"
 }
 
+setup_database_no_seed() {
+    print_step "Setting up database (no seed)..."
+    
+    cd "$BACKEND_DIR"
+    
+    # Export environment variables for Prisma
+    export $(grep "^DATABASE_URL=" "$BACKEND_DIR/.env" | xargs)
+    
+    # Run migrations
+    print_step "Running Prisma migrations..."
+    if npx prisma migrate deploy 2>/dev/null; then
+        print_success "Database migrations applied (deploy)"
+    else
+        print_info "Running development migrations..."
+        npx prisma migrate dev --name init
+        print_success "Database migrations applied (dev)"
+    fi
+    
+    print_info "Database ready (empty - no seed data)"
+    print_warning "Use UI to register users manually for testing"
+    
+    cd "$PROJECT_DIR"
+}
+
 # ============================================
 # Start Command
 # ============================================
 
 start_services() {
-    # Parse environment mode from flag
+    # Parse flags
     local ENV_MODE="development"
+    local SKIP_SEED=false
     
-    # Check for --prod flag
-    if [ "$2" = "--prod" ] || [ "$2" = "--production" ]; then
-        ENV_MODE="production"
-        export NODE_ENV="production"
+    # Check for flags
+    for arg in "$@"; do
+        case $arg in
+            --prod|--production)
+                ENV_MODE="production"
+                export NODE_ENV="production"
+                ;;
+            --no-seed)
+                SKIP_SEED=true
+                ;;
+        esac
+    done
+    
+    # Print mode info
+    if [ "$ENV_MODE" = "production" ]; then
         print_info "Starting in PRODUCTION mode (rate limiting enabled)"
     else
-        # Use default development mode
-        ENV_MODE="development"
         export NODE_ENV="development"
         print_info "Starting in DEVELOPMENT mode (rate limiting disabled)"
+    fi
+    
+    if [ "$SKIP_SEED" = true ]; then
+        print_info "Skipping seed (empty database)"
     fi
     
     print_header "Starting Match-Me Application"
@@ -364,7 +402,11 @@ start_services() {
     start_database
     
     # 2. Setup database (migrations + seed)
-    setup_database
+    if [ "$SKIP_SEED" = true ]; then
+        setup_database_no_seed
+    else
+        setup_database
+    fi
     
     # 3. Start Backend
     print_step "Starting Backend..."
@@ -414,7 +456,11 @@ start_services() {
     print_success "Backend API: http://localhost:3000"
     print_success "Frontend:    http://localhost:5173"
     echo ""
-    print_info "Test users: joseph2@example.com / Password123"
+    if [ "$SKIP_SEED" = false ]; then
+        print_info "Test users: joseph2@example.com / Password123"
+    else
+        print_info "Empty database - register users via UI"
+    fi
     echo ""
     print_info "View logs: ./manage.sh logs"
     print_info "Stop all:  ./manage.sh stop"
@@ -657,6 +703,42 @@ reset_database() {
     cd "$PROJECT_DIR"
 }
 
+reset_database_empty() {
+    print_header "Reset Database (Empty)"
+    
+    print_warning "This will DELETE ALL DATA and create an empty database!"
+    read -p "$(echo -e ${RED}Are you sure? [y/N]:${NC} )" -n 1 -r
+    echo
+    
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        print_info "Cancelled"
+        return
+    fi
+    
+    # Check if PostgreSQL is running, start if not
+    if ! docker ps | grep -q matchme_postgres; then
+        print_info "PostgreSQL is not running. Starting..."
+        cd "$PROJECT_DIR"
+        docker-compose up -d
+        print_step "Waiting for PostgreSQL to be ready..."
+        wait_for_postgres
+        print_success "PostgreSQL is ready"
+    fi
+    
+    cd "$BACKEND_DIR"
+    
+    # Export DATABASE_URL
+    export $(grep "^DATABASE_URL=" "$BACKEND_DIR/.env" | xargs)
+    
+    print_step "Resetting database (without seed)..."
+    npx prisma migrate reset --force --skip-seed
+    
+    print_success "Database reset complete (empty - no seed data)"
+    print_info "You can now manually create test users through the UI"
+    
+    cd "$PROJECT_DIR"
+}
+
 # ============================================
 # Prisma Studio Command
 # ============================================
@@ -732,8 +814,9 @@ show_help() {
     echo ""
     echo -e "${YELLOW}Commands:${NC}"
     echo -e "  ${GREEN}install${NC}         Install all dependencies (backend + frontend)"
-    echo -e "  ${GREEN}start${NC}           Start all services (development mode)"
+    echo -e "  ${GREEN}start${NC}           Start all services (development mode, with 120 test users)"
     echo -e "  ${GREEN}start --prod${NC}    Start in production mode (rate limiting enabled)"
+    echo -e "  ${GREEN}start --no-seed${NC} Start with empty database (no test users)"
     echo -e "  ${GREEN}stop${NC}            Stop all services"
     echo -e "  ${GREEN}restart${NC}         Restart all services (development mode)"
     echo -e "  ${GREEN}restart --prod${NC}  Restart in production mode"
@@ -741,12 +824,16 @@ show_help() {
     echo -e "  ${GREEN}logs${NC}            View application logs"
     echo -e "  ${GREEN}studio${NC}          Start Prisma Studio (database GUI)"
     echo -e "  ${GREEN}studio-stop${NC}     Stop Prisma Studio"
-    echo -e "  ${GREEN}reset-db${NC}        Reset database (WARNING: deletes all data)"
+    echo -e "  ${GREEN}reset-db${NC}        Reset database with 120 test users (WARNING: deletes all data)"
+    echo -e "  ${GREEN}reset-db-empty${NC}  Reset database without seed data (WARNING: deletes all data)"
     echo -e "  ${GREEN}help${NC}            Show this help message"
     echo ""
     echo -e "${YELLOW}Examples:${NC}"
-    echo "  ./manage.sh install         # First time setup"
-    echo "  ./manage.sh start           # Start in dev mode (no rate limits)"
+    echo "  ./manage.sh install              # First time setup"
+    echo "  ./manage.sh start                # Start with 120 test users"
+    echo "  ./manage.sh start --no-seed      # Start with empty database"
+    echo "  ./manage.sh reset-db             # Reset database with test users"
+    echo "  ./manage.sh reset-db-empty       # Reset database without test users"
     echo "  ./manage.sh start --prod    # Start in production mode (with rate limits)"
     echo "  ./manage.sh restart --prod  # Restart in production mode"
     echo "  ./manage.sh studio          # Open database GUI"
@@ -812,6 +899,9 @@ case $COMMAND in
         ;;
     reset-db)
         reset_database
+        ;;
+    reset-db-empty)
+        reset_database_empty
         ;;
     help|--help|-h)
         show_help

@@ -5,10 +5,11 @@ import { isWithinDistance } from '../utils/distance.utils';
 export class RecommendationService {
   /**
    * Get recommendations for a user
-   * Returns array of user IDs that match the criteria (maximum 10)
+   * Returns array of objects with only ID (Requirement #33: containing only the id)
+   * Maximum 10 recommendations at a time
    * Filters by location (Requirement #14) or proximity (Requirement #50)
    */
-  async getRecommendations(userId: string): Promise<string[]> {
+  async getRecommendations(userId: string): Promise<Array<{ id: string }>> {
     const limit = 10; // Per requirement #15: max 10 recommendations at a time
     
     // Check if user's profile is completed
@@ -141,9 +142,9 @@ export class RecommendationService {
     // Filter out weak matches (score < 30%)
     const qualityMatches = scored.filter((item) => !isWeakMatch(item.score));
 
-    // Sort by score (descending) and return top `limit` IDs
+    // Sort by score (descending) and return top `limit` with only ID (Requirement #33)
     const sorted = sortByScore(qualityMatches);
-    return sorted.slice(0, limit).map((item) => item.id);
+    return sorted.slice(0, limit).map((item) => ({ id: item.id }));
   }
 
   /**

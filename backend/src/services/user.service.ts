@@ -23,19 +23,15 @@ export class UserService {
       throw new Error('User not found'); // Return 404 instead of 403
     }
 
-    // Generate name from available data
-    let name = user.profile.username;
-    if (!name || name.trim() === '') {
-      const fullName = `${user.profile.firstName || ''} ${user.profile.lastName || ''}`.trim();
-      name = fullName || 'User';
-    }
-
+    // Return user basic info (Requirement #35: name and profile picture link)
     return {
       id: user.id,
-      name,
-      profilePicture: user.profile.profilePicture
+      firstName: user.profile.firstName,
+      lastName: user.profile.lastName,
+      username: user.profile.username,
+      profilePictureUrl: user.profile.profilePicture
         ? getFileUrl(user.profile.profilePicture)
-        : undefined,
+        : null,
     };
   }
 
@@ -427,7 +423,8 @@ export class UserService {
       const recommendationService = (await import('./recommendation.service')).default;
       const recommendations = await recommendationService.getRecommendations(requesterId);
       
-      if (recommendations.includes(targetUserId)) {
+      // Recommendations now return array of {id: string} (Requirement #33)
+      if (recommendations.some(rec => rec.id === targetUserId)) {
         return true;
       }
     } catch (error) {
