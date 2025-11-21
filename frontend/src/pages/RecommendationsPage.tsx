@@ -7,7 +7,6 @@ import { userService } from '../services/user.service';
 import { UserCard } from '../components/common/UserCard';
 import type { User } from '../types';
 import { FaEdit, FaSearch, FaMapMarkerAlt } from 'react-icons/fa';
-import { MatchMeLogo } from '../components/common/MatchMeLogo';
 
 interface RecommendationWithUser {
   userId: string;
@@ -37,8 +36,8 @@ export function RecommendationsPage() {
     if (!data) return;
 
     const fetchUsers = async () => {
-      const recs: RecommendationWithUser[] = data.map(userId => ({
-        userId,
+      const recs: RecommendationWithUser[] = data.map(rec => ({
+        userId: rec.id,
         user: null,
         isLoading: true,
       }));
@@ -47,7 +46,7 @@ export function RecommendationsPage() {
 
       // Fetch user, profile, and bio for each recommendation
       for (let i = 0; i < data.length; i++) {
-        const userId = data[i];
+        const userId = data[i].id;
         try {
           const [userRes, profileRes, bioRes] = await Promise.all([
             userService.getUser(userId),

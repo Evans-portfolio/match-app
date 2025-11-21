@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import chatService from '../services/chat.service';
+import socketService from '../services/socket.service';
 
 export class ChatController {
   /**
@@ -136,9 +137,18 @@ export class ChatController {
 
       const count = await chatService.markAsRead(chatId, userId);
 
+      // Check if user still has unread messages in other chats
+      const totalUnread = await chatService.getTotalUnreadCount(userId);
+
+      // Emit socket event to user if they have no more unread messages
+      if (totalUnread === 0) {
+        socketService.emitToUser(userId, 'messages_read');
+      }
+
       res.status(200).json({
         message: 'Messages marked as read',
         count,
+        totalUnread,
       });
     } catch (error) {
       if (error instanceof Error) {
@@ -151,6 +161,21 @@ export class ChatController {
           return;
         }
       }
+      next(error);
+    }
+  }
+
+  /**
+   * GET /api/chats/unread/count
+   * Get total unread message count for current user
+   */
+  async getUnreadCount(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.userId!;
+      const count = await chatService.getTotalUnreadCount(userId);
+
+      res.status(200).json({ count });
+    } catch (error) {
       next(error);
     }
   }

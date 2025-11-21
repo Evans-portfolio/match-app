@@ -224,6 +224,32 @@ export class ChatService {
   }
 
   /**
+   * Get total number of unread messages for a user across all chats
+   */
+  async getTotalUnreadCount(userId: string): Promise<number> {
+    // Get all user's chats
+    const chats = await prisma.chat.findMany({
+      where: {
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+      },
+      select: { id: true },
+    });
+
+    const chatIds = chats.map(c => c.id);
+
+    // Count unread messages in all user's chats (where user is not the sender)
+    const unreadCount = await prisma.message.count({
+      where: {
+        chatId: { in: chatIds },
+        senderId: { not: userId },
+        isRead: false,
+      },
+    });
+
+    return unreadCount;
+  }
+
+  /**
    * Get the other participant's ID in a chat
    */
   async getOtherParticipant(chatId: string, userId: string): Promise<string> {

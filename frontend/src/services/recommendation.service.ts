@@ -8,9 +8,9 @@ export interface Recommendation {
 }
 
 export const recommendationService = {
-  // Get recommendation IDs from backend (returns array of IDs per task.md #33)
-  async getRecommendations(): Promise<string[]> {
-    const response = await api.get<string[]>('/recommendations');
+  // Get recommendation IDs from backend (returns array of objects with id per Requirement #33)
+  async getRecommendations(): Promise<Array<{ id: string }>> {
+    const response = await api.get<Array<{ id: string }>>('/recommendations');
     return response.data;
   },
 

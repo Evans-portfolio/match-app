@@ -10,6 +10,13 @@ const router = Router();
 router.use(authenticateToken);
 
 /**
+ * GET /api/chats/unread/count
+ * Get total unread message count
+ * Must be before '/' route to avoid conflict
+ */
+router.get('/unread/count', chatController.getUnreadCount.bind(chatController));
+
+/**
  * GET /api/chats
  * Get all chats for the current user
  */

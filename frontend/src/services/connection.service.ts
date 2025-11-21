@@ -21,11 +21,12 @@ export const connectionService = {
 
   // Get incoming requests
   async getIncomingRequests(): Promise<ConnectionsResponse> {
-    const response = await api.get<{ requests: string[]; count: number }>('/connections/requests/incoming');
+    const response = await api.get<{ requests: Array<{ id: string }>; count: number }>('/connections/requests/incoming');
     
     // Fetch user data for each request ID
     const requestsWithData = await Promise.all(
-      response.data.requests.map(async (userId) => {
+      response.data.requests.map(async (req) => {
+        const userId = req.id;
         try {
           const [user, profile] = await Promise.all([
             userService.getUser(userId),
@@ -59,11 +60,12 @@ export const connectionService = {
 
   // Get outgoing requests
   async getOutgoingRequests(): Promise<ConnectionsResponse> {
-    const response = await api.get<{ requests: string[]; count: number }>('/connections/requests/outgoing');
+    const response = await api.get<{ requests: Array<{ id: string }>; count: number }>('/connections/requests/outgoing');
     
     // Fetch user data for each request ID
     const requestsWithData = await Promise.all(
-      response.data.requests.map(async (userId) => {
+      response.data.requests.map(async (req) => {
+        const userId = req.id;
         try {
           const [user, profile] = await Promise.all([
             userService.getUser(userId),
@@ -107,12 +109,13 @@ export const connectionService = {
 
   // Get all connections (Requirement #34: returns only IDs)
   async getConnections(): Promise<ConnectionsResponse> {
-    // Get list of connection IDs (API returns array of IDs per task.md #34)
-    const connectionIds = await api.get<string[]>('/connections');
+    // Get list of connection IDs (API returns array of objects with id per Requirement #34)
+    const connectionIds = await api.get<Array<{ id: string }>>('/connections');
     
     // Fetch user data for each connection ID
     const connectionsWithData = await Promise.all(
-      connectionIds.data.map(async (userId) => {
+      connectionIds.data.map(async (conn) => {
+        const userId = conn.id;
         try {
           const [user, profile, bio] = await Promise.all([
             userService.getUser(userId),

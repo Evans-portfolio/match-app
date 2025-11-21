@@ -55,7 +55,13 @@ export const chatService = {
   },
 
   // Mark messages as read
-  async markAsRead(chatId: string): Promise<void> {
-    await api.put(`/chats/${chatId}/read`);
+  async markAsRead(chatId: string): Promise<{ count: number; totalUnread: number }> {
+    const response = await api.put<{ count: number; totalUnread: number }>(`/chats/${chatId}/read`);
+    return response.data;
+  },
+
+  async getUnreadCount(): Promise<number> {
+    const response = await api.get<{ count: number }>('/chats/unread/count');
+    return response.data.count;
   },
 };

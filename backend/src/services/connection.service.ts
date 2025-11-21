@@ -53,9 +53,9 @@ export class ConnectionService {
 
   /**
    * Get incoming connection requests (where user is receiver)
-   * Returns array of user IDs who sent requests
+   * Returns array of objects with user IDs who sent requests
    */
-  async getIncomingRequests(userId: string): Promise<string[]> {
+  async getIncomingRequests(userId: string): Promise<Array<{ id: string }>> {
     const connections = await prisma.connection.findMany({
       where: {
         receiverId: userId,
@@ -64,14 +64,14 @@ export class ConnectionService {
       select: { requesterId: true },
     });
 
-    return connections.map((c) => c.requesterId);
+    return connections.map((c) => ({ id: c.requesterId }));
   }
 
   /**
    * Get outgoing connection requests (where user is requester)
-   * Returns array of user IDs to whom requests were sent
+   * Returns array of objects with user IDs to whom requests were sent
    */
-  async getOutgoingRequests(userId: string): Promise<string[]> {
+  async getOutgoingRequests(userId: string): Promise<Array<{ id: string }>> {
     const connections = await prisma.connection.findMany({
       where: {
         requesterId: userId,
@@ -80,7 +80,7 @@ export class ConnectionService {
       select: { receiverId: true },
     });
 
-    return connections.map((c) => c.receiverId);
+    return connections.map((c) => ({ id: c.receiverId }));
   }
 
   /**

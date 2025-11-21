@@ -199,6 +199,15 @@ class SocketService {
   }
 
   /**
+   * Emit event to a specific user (all their active sockets)
+   */
+  emitToUser(userId: string, event: string, data?: any): void {
+    if (this.io) {
+      this.io.to(`user:${userId}`).emit(event, data);
+    }
+  }
+
+  /**
    * Broadcast online/offline status to user's connections
    * (Bonus feature)
    */
