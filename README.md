@@ -10,10 +10,11 @@
 ## ✨ What Makes This Special?
 
 **Match-Me** is not just another dating app - it features an **exceptional recommendation algorithm** that considers:
-- 🔄 **Bidirectional compatibility** - ensures both users match each other
+- 🔄 **Bidirectional compatibility** - ensures both users match each other (mutual scoring)
 - ⭐ **Preference boosting** - what you're looking for matters 1.5x more
-- 📊 **Weighted categories** - different attributes have different importance
-- 🌍 **Proximity filtering** - find matches within your chosen radius
+- 🎚️ **User-customizable weights** - you control what matters most (1-10 scale per category)
+- 📊 **Smart scoring** - normalized 0-100% compatibility scores
+- 🌍 **Proximity filtering** - find matches within your chosen radius (1-10,000 km)
 - 🎯 **Quality threshold** - only 30%+ compatibility scores shown
 
 ---
@@ -23,11 +24,14 @@
 ### Core Features
 
 ✅ **Smart Recommendations**
-- Exceptional bidirectional matching algorithm
-- Weighted scoring (travel=10pts, interests=5pts, hobbies=4pts, music=3pts, food=2pts)
+- Exceptional bidirectional matching algorithm (mutual compatibility scoring)
+- User-customizable category weights (1-10 scale: interests, hobbies, music, food, travel)
+- Base scoring: interests/hobbies/music/food (1pt per match), travel style (2pts if exact match)
+- Each score multiplied by user's preference weight (default: 5)
 - Preference boosting (1.5x multiplier for what you're looking for)
-- Quality filtering (30% minimum compatibility)
-- Two modes: proximity-based (GPS radius) OR city-based matching
+- Normalized 0-100% compatibility scores
+- Quality filtering (30% minimum compatibility threshold)
+- Two modes: proximity-based (GPS radius 1-10,000 km) OR city-based matching
 
 ✅ **Real-time Chat**
 - WebSocket-powered messaging (Socket.IO)
@@ -63,8 +67,13 @@
 
 ### Backend
 - **Authentication**: JWT-based auth with bcrypt password hashing, password reset functionality
-- **User Profiles**: Customizable profiles with bio, interests, hobbies, music, food preferences, travel styles
-- **Smart Recommendations**: Bidirectional match scoring algorithm with weighted categories and preference boosting
+- **User Profiles**: Customizable profiles with bio, interests, hobbies, music, food preferences, travel styles, and category weights
+- **Smart Recommendations**: Advanced bidirectional match scoring algorithm
+  - User-customizable category weights (1-10 scale per category: interests, hobbies, music, food, travel)
+  - Mutual compatibility scoring (averages both directions for true compatibility)
+  - Preference boosting (1.5x multiplier for "looking for" criteria)
+  - Normalized 0-100% scoring with 30% minimum quality threshold
+  - Proximity-based OR city-based filtering
 - **Connections System**: Send/accept/reject connection requests with real-time status tracking
 - **Real-time Chat**: WebSocket-powered messaging with Socket.IO (no polling)
 - **Validation**: Request validation with express-validator on all input
@@ -637,6 +646,118 @@ Login with `joseph2@example.com` / `Password123`
 
 ---
 
+## 🧮 Matching Algorithm Deep Dive
+
+### How the Algorithm Works
+
+The matching algorithm is designed around **mutual compatibility** - not just "does this person match me?" but "do we match each other?"
+
+### Core Components
+
+**1. Bidirectional Scoring**
+```
+Mutual Score = (User → Candidate Score + Candidate → User Score) / 2
+```
+Both directions are calculated and averaged to ensure true mutual compatibility.
+
+**2. Category Scoring**
+Each category uses a base points system multiplied by user-defined weights:
+
+| Category | Base Points | User Weight | Default Weight |
+|----------|-------------|-------------|----------------|
+| Interests | 1 per match | 1-10 scale | 5 |
+| Hobbies | 1 per match | 1-10 scale | 5 |
+| Music Genres | 1 per match | 1-10 scale | 5 |
+| Food Preferences | 1 per match | 1-10 scale | 5 |
+| Travel Style | 2 if exact match | 1-10 scale | 5 |
+
+**Formula per category:**
+```
+Score = (Number of Matches × Base Points × User Weight)
+```
+
+**3. User-Customizable Weights**
+Users can control importance of each category (1-10 scale):
+- Set `interestsWeight = 10` if interests matter most to you
+- Set `foodPreferencesWeight = 2` if food matters less
+- Default is 5 for all categories (balanced matching)
+
+**4. Preference Boosting (1.5x Multiplier)**
+What you're "looking for" is weighted higher:
+- User specifies `lookingForInterests: ["hiking", "photography"]`
+- If candidate has these interests, score boosted by 1.5x
+- Applies to all categories: interests, hobbies, music, food, travel
+- Formula: `Boost Score = Matches × Base Points × User Weight × 1.5`
+
+**5. Normalization (0-100%)**
+```
+Final Score = (Total Score / Max Possible Score) × 100
+```
+Ensures fair comparison regardless of profile length.
+
+**6. Quality Filtering**
+- Minimum threshold: 30%
+- Weak matches (< 30% compatibility) are filtered out
+- Only quality recommendations shown
+
+### Location Filtering
+
+**Two Modes:**
+
+**City-Based Matching (Default):**
+- Matches users in the same city/location
+- Simple and effective for local connections
+
+**Proximity-Based Matching (Optional):**
+- User sets `maxDistance` in their bio (1-10,000 km)
+- Uses Haversine formula to calculate GPS distance
+- Only shows matches within the specified radius
+- Requires location coordinates (latitude/longitude)
+
+### Example Calculation
+
+**User A's Profile:**
+- Interests: ["hiking", "photography", "reading"] (weight: 8)
+- Hobbies: ["yoga", "cooking"] (weight: 5)
+- Music: ["rock", "jazz"] (weight: 6)
+- Travel Style: "adventure" (weight: 7)
+- Looking for interests: ["hiking", "travel"]
+
+**User B's Profile:**
+- Interests: ["hiking", "travel", "cooking"]
+- Hobbies: ["yoga", "painting"]
+- Music: ["rock", "pop"]
+- Travel Style: "adventure"
+
+**Scoring A → B:**
+1. Interests: 1 match (hiking) × 1 × 8 = 8 points
+2. Hobbies: 1 match (yoga) × 1 × 5 = 5 points
+3. Music: 1 match (rock) × 1 × 6 = 6 points
+4. Travel: exact match × 2 × 7 = 14 points
+5. **Preference boost**: B has "hiking" and "travel" in interests
+   - 2 matches × 1 × 8 × 1.5 = 24 bonus points
+
+**Total: 57 points**
+
+**Max possible:** Based on all potential matches across categories (varies by profile)
+
+**Normalized Score:** (57 / max) × 100 = compatibility %
+
+**Mutual Score:** Average of (A → B score) and (B → A score)
+
+### Why This Works
+
+✅ **Mutual compatibility** - both users must match each other
+✅ **Personalized** - users control what matters to them
+✅ **Quality over quantity** - only strong matches (30%+) shown
+✅ **Preference-aware** - what you're looking for matters more
+✅ **Fair comparison** - normalized scoring prevents bias
+✅ **Location-aware** - proximity or city-based filtering
+✅ **Maximum 10 recommendations** - curated, high-quality matches
+✅ **Sorted by score** - best matches shown first
+
+---
+
 ## 🔐 Security Features
 
 - ✅ **Bcrypt Password Hashing**: 10 salt rounds for secure password storage
@@ -673,7 +794,7 @@ Login with `joseph2@example.com` / `Password123`
 
 1. **User** - Authentication and core user data
 2. **Profile** - User profile information (username, name, about me, picture)
-3. **Bio** - Biographical data for matching (interests, hobbies, music, food, travel, lookingFor fields, maxDistance)
+3. **Bio** - Biographical data for matching (interests, hobbies, music, food, travel, lookingFor fields, category weights, maxDistance)
 4. **Location** - Geographic data (91 cities worldwide with GPS coordinates)
 5. **Connection** - Connection requests and status (pending/accepted)
 6. **Chat** - Chat conversations between connected users
