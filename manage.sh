@@ -176,21 +176,31 @@ EOF
 check_ports() {
     print_step "Checking if ports are available..."
     
-    # Check port 5432 (PostgreSQL)
-    if lsof -Pi :5432 -sTCP:LISTEN -t >/dev/null 2>&1; then
+    # Read ports from .env
+    POSTGRES_PORT=$(grep "^POSTGRES_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    POSTGRES_PORT=${POSTGRES_PORT:-5432}
+    
+    BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    BACKEND_PORT=${BACKEND_PORT:-3000}
+    
+    VITE_PORT=$(grep "^FRONTEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    VITE_PORT=${VITE_PORT:-5173}
+    
+    # Check PostgreSQL port
+    if lsof -Pi :$POSTGRES_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
         if ! docker ps | grep -q matchme_postgres; then
-            print_warning "Port 5432 is in use (not by our PostgreSQL)"
+            print_warning "Port $POSTGRES_PORT is in use (not by our PostgreSQL)"
         fi
     fi
     
-    # Check port 3000 (Backend)
-    if lsof -Pi :3000 -sTCP:LISTEN -t >/dev/null 2>&1; then
-        print_warning "Port 3000 is already in use"
+    # Check Backend port
+    if lsof -Pi :$BACKEND_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
+        print_warning "Port $BACKEND_PORT is already in use"
     fi
     
-    # Check port 5173 (Frontend)
-    if lsof -Pi :5173 -sTCP:LISTEN -t >/dev/null 2>&1; then
-        print_warning "Port 5173 is already in use"
+    # Check Frontend port
+    if lsof -Pi :$VITE_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
+        print_warning "Port $VITE_PORT is already in use"
     fi
 }
 
@@ -421,8 +431,10 @@ start_services() {
     
     # Wait for backend to be ready
     print_step "Waiting for Backend to start..."
+    BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    BACKEND_PORT=${BACKEND_PORT:-3000}
     for i in {1..30}; do
-        if curl -s http://localhost:3000/health > /dev/null 2>&1; then
+        if curl -s http://localhost:$BACKEND_PORT/health > /dev/null 2>&1; then
             print_success "Backend is running (PID: $BACKEND_PID)"
             break
         fi
@@ -452,9 +464,15 @@ start_services() {
     echo ""
     print_header "Match-Me is Running!"
     echo ""
-    print_success "PostgreSQL:  http://localhost:5432 (matchme_db)"
-    print_success "Backend API: http://localhost:3000"
-    print_success "Frontend:    http://localhost:5173"
+    POSTGRES_PORT=$(grep "^POSTGRES_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    POSTGRES_PORT=${POSTGRES_PORT:-5432}
+    BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    BACKEND_PORT=${BACKEND_PORT:-3000}
+    VITE_PORT=$(grep "^FRONTEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    VITE_PORT=${VITE_PORT:-5173}
+    print_success "PostgreSQL:  http://localhost:$POSTGRES_PORT (matchme_db)"
+    print_success "Backend API: http://localhost:$BACKEND_PORT"
+    print_success "Frontend:    http://localhost:$VITE_PORT"
     echo ""
     if [ "$SKIP_SEED" = false ]; then
         print_info "Test users: joseph2@example.com / Password123"
@@ -512,9 +530,12 @@ stop_services() {
     
     # Fallback: kill all vite processes
     pkill -9 -f 'vite' 2>/dev/null || true
-    # Kill any remaining node processes on port 5173 (if lsof is available)
+    # Kill any remaining node processes on frontend port (if lsof is available)
     if command -v lsof &> /dev/null; then
-        lsof -ti:5173 2>/dev/null | xargs kill -9 2>/dev/null || true
+        # Read FRONTEND_PORT from .env, default to 5173
+        VITE_PORT=$(grep "^FRONTEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+        VITE_PORT=${VITE_PORT:-5173}
+        lsof -ti:$VITE_PORT 2>/dev/null | xargs kill -9 2>/dev/null || true
     fi
     
     # Stop Backend
@@ -559,9 +580,12 @@ stop_services() {
     pkill -9 -f 'nodemon.*backend' 2>/dev/null || true
     # Kill ts-node processes for backend server
     pkill -9 -f 'ts-node.*server.ts' 2>/dev/null || true
-    # Kill any remaining node processes on port 3000 (if lsof is available)
+    # Kill any remaining node processes on backend port (if lsof is available)
     if command -v lsof &> /dev/null; then
-        lsof -ti:3000 2>/dev/null | xargs kill -9 2>/dev/null || true
+        # Read BACKEND_PORT from .env, default to 3000
+        BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+        BACKEND_PORT=${BACKEND_PORT:-3000}
+        lsof -ti:$BACKEND_PORT 2>/dev/null | xargs kill -9 2>/dev/null || true
     fi
     
     # Optionally stop PostgreSQL
@@ -583,6 +607,12 @@ stop_services() {
 show_status() {
     print_header "Match-Me Status"
     
+    # Read ports from .env
+    BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    BACKEND_PORT=${BACKEND_PORT:-3000}
+    VITE_PORT=$(grep "^FRONTEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    VITE_PORT=${VITE_PORT:-5173}
+    
     echo -e "${CYAN}PostgreSQL:${NC}"
     if docker ps | grep -q matchme_postgres; then
         UPTIME=$(docker ps --filter name=matchme_postgres --format "{{.Status}}")
@@ -593,12 +623,12 @@ show_status() {
     
     echo ""
     echo -e "${CYAN}Backend:${NC}"
-    if curl -s http://localhost:3000/health > /dev/null 2>&1; then
+    if curl -s http://localhost:$BACKEND_PORT/health > /dev/null 2>&1; then
         if [ -f "$TMP_DIR/backend.pid" ]; then
             PID=$(cat "$TMP_DIR/backend.pid")
-            print_success "Running (PID: $PID, http://localhost:3000)"
+            print_success "Running (PID: $PID, http://localhost:$BACKEND_PORT)"
         else
-            print_success "Running (http://localhost:3000)"
+            print_success "Running (http://localhost:$BACKEND_PORT)"
         fi
     else
         print_error "Not running"
@@ -606,12 +636,12 @@ show_status() {
     
     echo ""
     echo -e "${CYAN}Frontend:${NC}"
-    if lsof -Pi :5173 -sTCP:LISTEN -t >/dev/null 2>&1; then
+    if lsof -Pi :$VITE_PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
         if [ -f "$TMP_DIR/frontend.pid" ]; then
             PID=$(cat "$TMP_DIR/frontend.pid")
-            print_success "Running (PID: $PID, http://localhost:5173)"
+            print_success "Running (PID: $PID, http://localhost:$VITE_PORT)"
         else
-            print_success "Running (http://localhost:5173)"
+            print_success "Running (http://localhost:$VITE_PORT)"
         fi
     else
         print_error "Not running"
@@ -756,7 +786,7 @@ start_studio() {
         exit 1
     fi
     
-    # Check if already running
+    # Check if already running (Prisma Studio uses fixed port 5555)
     if lsof -Pi :5555 -sTCP:LISTEN -t >/dev/null 2>&1; then
         print_warning "Prisma Studio is already running on port 5555"
         print_info "Open: http://localhost:5555"
@@ -847,10 +877,14 @@ show_help() {
     echo "  ${CYAN}Development${NC} (default): Rate limiting disabled, debug logging"
     echo "  ${CYAN}Production${NC}  (--prod):  Rate limiting enabled, optimized settings"
     echo ""
-    echo -e "${YELLOW}URLs:${NC}"
-    echo "  Frontend:      http://localhost:5173"
-    echo "  Backend API:   http://localhost:3000"
-    echo "  Health:        http://localhost:3000/health"
+    echo -e "${YELLOW}URLs (from .env):${NC}"
+    BACKEND_PORT=$(grep "^BACKEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    BACKEND_PORT=${BACKEND_PORT:-3000}
+    VITE_PORT=$(grep "^FRONTEND_PORT=" "$PROJECT_DIR/.env" 2>/dev/null | cut -d'=' -f2 | tr -d '"' | xargs)
+    VITE_PORT=${VITE_PORT:-5173}
+    echo "  Frontend:      http://localhost:$VITE_PORT"
+    echo "  Backend API:   http://localhost:$BACKEND_PORT"
+    echo "  Health:        http://localhost:$BACKEND_PORT/health"
     echo "  Prisma Studio: http://localhost:5555 (./manage.sh studio)"
     echo ""
     echo -e "${YELLOW}Test Users:${NC}"
