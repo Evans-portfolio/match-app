@@ -623,6 +623,18 @@ This shows:
 
 ### API Testing (Requirements #12, #33-40)
 
+| # | Requirement | Endpoint | Expected Behavior |
+|---|-------------|----------|-------------------|
+| **#33** | Recommendations return IDs only | `GET /api/recommendations` | Returns `Array<{id: string}>` - no user details |
+| **#34** | Connections return IDs only | `GET /api/connections` | Returns `Array<{id: string}>` - no user details |
+| **#35** | User endpoint returns name + picture | `GET /api/users/{id}` | Returns id, firstName, lastName, username, profilePictureUrl |
+| **#36** | User profile endpoint | `GET /api/users/{id}/profile` | Returns profile info including "aboutMe" |
+| **#37** | User bio endpoint | `GET /api/users/{id}/bio` | Returns 5+ biographical fields (interests, hobbies, music, food, travel) |
+| **#38** | All user responses include ID | All `/api/users/*` endpoints | Every response must contain `id` field |
+| **#39** | /me shortcuts work | `GET /api/users/me/*` | `/me` returns same data as `/users/{currentUserId}` |
+| **#40** | HTTP 404 for not found | `GET /api/users/{id}` | Returns 404 (not 403) for unauthorized/non-existent users |
+| **#12** | Email privacy | All `/api/users/{id}/*` | Email NEVER exposed in other users' data |
+
 **Option 1: Interactive Menu (Recommended)**
 ```bash
 ./test-api-manual.sh
