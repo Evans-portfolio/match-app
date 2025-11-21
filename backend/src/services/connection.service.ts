@@ -1,4 +1,5 @@
 import prisma from '../config/db';
+import socketService from './socket.service';
 
 export class ConnectionService {
   /**
@@ -48,6 +49,11 @@ export class ConnectionService {
         receiverId,
         status: 'PENDING',
       },
+    });
+
+    // Emit socket event to receiver
+    socketService.emitToUser(receiverId, 'new_connection_request', {
+      requesterId,
     });
   }
 
@@ -109,6 +115,11 @@ export class ConnectionService {
       },
       data: { status: 'ACCEPTED' },
     });
+
+    // Emit socket event to requester
+    socketService.emitToUser(requesterId, 'connection_accepted', {
+      acceptedBy: userId,
+    });
   }
 
   /**
@@ -136,6 +147,11 @@ export class ConnectionService {
         id: connection.id,
       },
       data: { status: 'REJECTED' },
+    });
+
+    // Emit socket event to requester
+    socketService.emitToUser(requesterId, 'connection_rejected', {
+      rejectedBy: userId,
     });
   }
 
@@ -183,6 +199,11 @@ export class ConnectionService {
     // Delete the connection
     await prisma.connection.delete({
       where: { id: connection.id },
+    });
+
+    // Emit socket event to the other user
+    socketService.emitToUser(otherUserId, 'user_disconnected', {
+      userId,
     });
   }
 

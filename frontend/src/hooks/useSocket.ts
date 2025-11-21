@@ -132,6 +132,34 @@ export function useSocket() {
     };
   };
 
+  const onUserDisconnected = (callback: (data: { userId: string }) => void) => {
+    socketRef.current?.on('user_disconnected', callback);
+    return () => {
+      socketRef.current?.off('user_disconnected', callback);
+    };
+  };
+
+  const onNewConnectionRequest = (callback: (data: { requesterId: string }) => void) => {
+    socketRef.current?.on('new_connection_request', callback);
+    return () => {
+      socketRef.current?.off('new_connection_request', callback);
+    };
+  };
+
+  const onConnectionAccepted = (callback: (data: { acceptedBy: string }) => void) => {
+    socketRef.current?.on('connection_accepted', callback);
+    return () => {
+      socketRef.current?.off('connection_accepted', callback);
+    };
+  };
+
+  const onConnectionRejected = (callback: (data: { rejectedBy: string }) => void) => {
+    socketRef.current?.on('connection_rejected', callback);
+    return () => {
+      socketRef.current?.off('connection_rejected', callback);
+    };
+  };
+
   return {
     isConnected,
     joinChat,
@@ -145,5 +173,9 @@ export function useSocket() {
     onUserStoppedTyping,
     onUserStatusChanged,
     onError,
+    onUserDisconnected,
+    onNewConnectionRequest,
+    onConnectionAccepted,
+    onConnectionRejected,
   };
 }

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useSocket } from '../contexts/SocketContext';
+import { useSocketContext } from '../contexts/SocketContext';
 import { chatService } from '../services/chat.service';
 
 export const useChat = () => {
   const [hasUnreadMessages, setHasUnreadMessages] = useState(false);
-  const { socket } = useSocket();
+  const { socket } = useSocketContext();
 
   // Load initial unread state when component mounts
   useEffect(() => {

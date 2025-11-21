@@ -1,14 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { connectionService } from '../services/connection.service';
+import { useSocket } from '../hooks/useSocket';
 import type { ConnectionRequest } from '../services/connection.service';
 import { FaHandshake, FaInbox, FaPaperPlane } from 'react-icons/fa';
 
 export function ConnectionsPage() {
   const queryClient = useQueryClient();
+  const socket = useSocket();
   const [activeTab, setActiveTab] = useState<'incoming' | 'outgoing' | 'connections'>('incoming');
 
+  // Listen for socket events and update queries
+  useEffect(() => {
+    const cleanupDisconnect = socket.onUserDisconnected(() => {
+      // Refresh all connection queries when someone disconnects from us
+      queryClient.invalidateQueries({ queryKey: ['connections'] });
+    });
+
+    const cleanupNewRequest = socket.onNewConnectionRequest(() => {
+      // Refresh incoming requests when new request arrives
+      queryClient.invalidateQueries({ queryKey: ['connections', 'incoming'] });
+    });
+
+    const cleanupAccepted = socket.onConnectionAccepted(() => {
+      // Refresh all lists when request is accepted
+      queryClient.invalidateQueries({ queryKey: ['connections'] });
+    });
+
+    const cleanupRejected = socket.onConnectionRejected(() => {
+      // Refresh outgoing requests when request is rejected
+      queryClient.invalidateQueries({ queryKey: ['connections', 'outgoing'] });
+    });
+
+    return () => {
+      cleanupDisconnect();
+      cleanupNewRequest();
+      cleanupAccepted();
+      cleanupRejected();
+    };
+  }, [socket, queryClient]);
+
+  // Refresh notification count when user visits this page or when incoming requests change
   const incomingQuery = useQuery({
     queryKey: ['connections', 'incoming'],
     queryFn: () => connectionService.getIncomingRequests(),

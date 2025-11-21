@@ -92,6 +92,24 @@ export function ChatPage() {
   // Mark as read mutation
   const markAsReadMutation = useMutation({
     mutationFn: (chatId: string) => chatService.markAsRead(chatId),
+    onSuccess: async (_, chatId) => {
+      // Invalidate and refetch chat details to update the unread indicator immediately
+      await queryClient.invalidateQueries({ queryKey: ['chat-details', chatId] });
+      
+      // Force reload chat details for the list
+      if (chatsData?.chats) {
+        const details = await Promise.all(
+          chatsData.chats.map(id =>
+            queryClient.fetchQuery({
+              queryKey: ['chat-details', id],
+              queryFn: () => chatService.getChatDetails(id),
+              staleTime: 0,
+            })
+          )
+        );
+        setChatsWithDetails(details);
+      }
+    },
   });
 
   // Load more (older) messages

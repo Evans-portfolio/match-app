@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useChat } from '../hooks/useChat';
+import { useConnections } from '../hooks/useConnections';
 import { 
   HomeIcon, 
   UserGroupIcon, 
@@ -23,6 +24,7 @@ export default function Navigation() {
   const navigate = useNavigate();
   const { logout, isAuthenticated } = useAuth();
   const { hasUnreadMessages } = useChat();
+  const { hasNewRequests } = useConnections();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -42,6 +44,7 @@ export default function Navigation() {
       path: '/connections',
       icon: UserGroupIcon,
       iconSolid: UserGroupIconSolid,
+      badge: hasNewRequests,
     },
     {
       name: 'Chats',
