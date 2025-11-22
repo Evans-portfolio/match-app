@@ -65,6 +65,14 @@ Table bios {
   lookingForTravelStyle String [null]
   
   maxDistance Int [null, note: 'Max distance in km for proximity matching']
+  
+  // Preference weights - how important each category is (1-10 scale)
+  interestsWeight Int [default: 5, note: 'Weight for interests matching (1-10)']
+  hobbiesWeight Int [default: 5, note: 'Weight for hobbies matching (1-10)']
+  musicGenresWeight Int [default: 5, note: 'Weight for music matching (1-10)']
+  foodPreferencesWeight Int [default: 5, note: 'Weight for food preferences matching (1-10)']
+  travelStyleWeight Int [default: 5, note: 'Weight for travel style matching (1-10)']
+  
   isCompleted Boolean [default: false]
   createdAt DateTime [default: `now()`]
   updatedAt DateTime [default: `now()`]

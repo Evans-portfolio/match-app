@@ -199,20 +199,28 @@ match-me/
 ├── docker-compose.yml        # PostgreSQL Docker setup
 ├── manage.sh                 # Unified management script
 ├── run.sh                    # Wrapper script (auto-handles permissions)
+├── test-api.sh               # Automated API testing script (19 tests)
+├── test-api-manual.sh        # Interactive API testing menu
+├── api-examples.http         # HTTP file for IDE testing (REST Client, IntelliJ)
 ├── .env                      # Centralized configuration (git ignored)
 ├── .env.example              # Configuration template with examples
 ├── .gitignore                # Git ignore rules
 ├── package-lock.json         # Root package lock (for workspace)
-├── database-diagram.dbml     # Database schema for dbdiagram.io
+├── database-diagram.dbml     # Database schema for dbdiagram.io visualization
+├── API-TESTING.md            # API testing documentation
 └── README.md                 # Complete project documentation
 ```
 
 **Key Files:**
 - `manage.sh` - Main management script (install, start, stop, logs, studio, reset-db)
 - `run.sh` - Wrapper for manage.sh (auto-handles permissions)
+- `test-api.sh` - Automated API testing (19 tests for requirements #12, #33-40)
+- `test-api-manual.sh` - Interactive API testing menu
+- `api-examples.http` - HTTP file for IDE testing (VS Code REST Client, IntelliJ)
 - `.env` - Single configuration file for the entire project
 - `docker-compose.yml` - PostgreSQL database setup
 - `database-diagram.dbml` - Database schema for dbdiagram.io visualization
+- `API-TESTING.md` - Complete API testing documentation
 
 ---
 
@@ -874,7 +882,7 @@ Ensures fair comparison regardless of profile length.
 
 1. **User** - Authentication and core user data
 2. **Profile** - User profile information (username, name, about me, picture)
-3. **Bio** - Biographical data for matching (interests, hobbies, music, food, travel, lookingFor fields, category weights, maxDistance)
+3. **Bio** - Biographical data for matching (interests, hobbies, music, food, travel, lookingFor fields, preference weights for each category, maxDistance)
 4. **Location** - Geographic data (91 cities worldwide with GPS coordinates)
 5. **Connection** - Connection requests and status (pending/accepted)
 6. **Chat** - Chat conversations between connected users
