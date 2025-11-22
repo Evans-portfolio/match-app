@@ -167,7 +167,7 @@ export function RecommendationsPage() {
                     Edit Profile
                   </Link>
                   <Link
-                    to="/edit-bio"
+                    to="/profile/edit-bio"
                     className="block w-full px-6 py-3 bg-green-600 text-white rounded-md hover:bg-green-700 font-medium"
                   >
                     Complete Bio
@@ -249,16 +249,22 @@ export function RecommendationsPage() {
               <>
                 <FaSearch className="text-gray-400 text-6xl mx-auto mb-4" />
                 <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                  No recommendations yet
+                  🔍 No Recommendations Yet
                 </h2>
-                <p className="text-gray-600 mb-6">
-                  Complete your bio to get personalized recommendations from users in {myProfile.location.name}.
-                </p>
+                <div className="text-gray-600 mb-6 max-w-md mx-auto">
+                  <p className="mb-3">This might be because:</p>
+                  <ul className="text-left space-y-2 mb-4">
+                    <li>• Not many users in {myProfile.location.name} yet</li>
+                    <li>• Not enough matching interests and hobbies</li>
+                    <li>• Your search radius is too narrow</li>
+                  </ul>
+                  <p className="font-medium text-blue-600">💡 Tip: Add more interests, hobbies, and music genres for better matches!</p>
+                </div>
                 <Link
                   to="/profile/edit-bio"
                   className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                 >
-                  Complete Your Bio
+                  Edit Your Bio
                 </Link>
               </>
             )}
