@@ -5,10 +5,10 @@ import { Bio } from '@prisma/client';
  *
  * Key improvements over basic matching:
  * 1. Bidirectional scoring - ensures mutual compatibility
- * 2. Preference boosting - rewards matches that align with "looking for" criteria
- * 3. Weighted categories - prioritizes important attributes (interests > food)
- * 4. User-customizable weights - allows users to specify importance of each category
- * 5. Normalization - converts raw scores to 0-100 scale for fair comparison
+ * 2. Preference boosting - rewards matches that align with "looking for" criteria (1.5× multiplier)
+ * 3. User-customizable weights - each category weighted 1-10 scale (default: 5)
+ * 4. Normalization - converts raw scores to 0-100 scale for fair comparison
+ * 5. Quality filtering - only shows matches ≥30% compatibility
  *
  * Algorithm Philosophy:
  * - Not just "do they match me?" but "do we match each other?"
