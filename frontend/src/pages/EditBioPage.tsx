@@ -71,11 +71,17 @@ export function EditBioPage() {
 
   const updateBioMutation = useMutation({
     mutationFn: (data: typeof formData) => {
-      const bioData = {
+      const bioData: any = {
         ...data,
         travelStyle: data.travelStyle || null,
         lookingForTravelStyle: data.lookingForTravelStyle || null,
       };
+
+      // Only include maxDistance if it has a value (for city-based matching)
+      if (!data.maxDistance) {
+        delete bioData.maxDistance;
+      }
+
       return userService.updateBio(bioData);
     },
     onSuccess: async () => {
