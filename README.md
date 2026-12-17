@@ -1,30 +1,27 @@
-# Match-Me - Smart Dating & Recommendation Platform
+# Match-Me
 
-> A full-stack dating application with intelligent matching, real-time chat, and proximity-based recommendations. Built with React 19, TypeScript, Node.js, and PostgreSQL.
+A full-stack dating app built with React, TypeScript, Node.js and PostgreSQL. People can discover nearby profiles, send connection requests and chat once both sides accept.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19.1.1-61dafb)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-24.x-green)](https://nodejs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791)](https://www.postgresql.org/)
+![Discover page with nearby profiles, interests and connection controls](docs/recommendations.png)
 
-## ✨ What Makes This Special?
+*Screenshots show the React interface with fictional demo data.*
 
-**Match-Me** is not just another dating app - it features an **exceptional recommendation algorithm** that considers:
-- 🔄 **Bidirectional compatibility** - ensures both users match each other (mutual scoring)
-- ⭐ **Preference boosting** - what you're looking for matters 1.5x more
-- 🎚️ **User-customizable weights** - you control what matters most (1-10 scale per category)
-- 📊 **Smart scoring** - normalized 0-100% compatibility scores
-- 🌍 **Proximity filtering** - find matches within your chosen radius (1-10,000 km)
-- 🎯 **Quality threshold** - only 30%+ compatibility scores shown
+## How recommendations work
 
----
+The [scoring function](backend/src/utils/scoring.utils.ts) evaluates each person against the other’s preferences, then averages the two scores. For example, scores of 80 and 50 produce a mutual score of 65. Users can give more weight to categories such as music or travel. Explicit preferences receive a 1.5× multiplier.
+
+The [recommendation service](backend/src/services/recommendation.service.ts) filters by location and excludes scores below 30%. The [database diagram](docs/database-schema.png) shows how profiles, connections and messages fit together.
+
+## Profile
+
+![Profile with controls for editing personal details and interests](docs/profile.png)
 
 ## 🚀 Features
 
 ### Core Features
 
 ✅ **Smart Recommendations**
-- Exceptional bidirectional matching algorithm (mutual compatibility scoring)
+- Mutual compatibility scoring
 - User-customizable category weights (1-10 scale: interests, hobbies, music, food, travel)
 - Base scoring: interests/hobbies/music/food (1pt per match), travel style (2pts if exact match)
 - Each score multiplied by user's preference weight (default: 5)
